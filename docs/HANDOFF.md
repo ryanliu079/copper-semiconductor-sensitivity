@@ -10,6 +10,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-18 · Codex · Freeze approved specification
+Done: Ryan approved D-007 and D-008. Froze SPEC.md on 2026-12-18 before estimation with the 0.05 economic threshold and 75% placebo rule.
+Files changed: docs/DECISIONS.md, docs/SPEC.md, docs/HANDOFF.md.
+Checks run: Reviewed all eight decisions and the verdict boundaries. No regression run.
+Open questions / for review: Any change to the main specification requires Ryan’s approval and a decision log entry.
+Next: Download and verify public data. Cross-review return construction and calendar alignment before estimation.
+
 ## 2026-12-18 · Codex · Record approved design
 Done: Recorded Ryan’s approval of D-001 through D-006 and updated the draft. Proposed γ = 0.05 for materiality and a positive placebo at least 75% of the positive main estimate as a timing flag.
 Files changed: docs/DECISIONS.md, docs/SPEC.md, docs/HANDOFF.md.

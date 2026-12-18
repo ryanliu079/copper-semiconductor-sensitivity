@@ -1,6 +1,8 @@
 # Pre-registered specification
 
-**Status: DRAFT, not frozen.** Freeze it before anyone estimates or looks at γ. To freeze, fill in every `TBD`, get Ryan's sign-off, set the status line to `FROZEN · <date> · approved by Ryan`, and log it in `HANDOFF.md`. After freezing, changes go through `DECISIONS.md` with Ryan's approval.
+**Status: FROZEN · 2026-12-18 · approved by Ryan**
+
+Any change to the main specification requires Ryan’s approval and an entry in `DECISIONS.md`.
 
 ## Question
 
@@ -58,7 +60,12 @@ $$
 
 ## Interpretation rule
 
-- **Supports a rise:** γ > 0 and the 95% CI excludes 0, and placebo breaks don't produce comparable γ.
-- **Challenges a rise:** the CI is centred near 0 and tight enough to rule out economically meaningful increases, or γ < 0.
-- **Leaves open:** anything else.
-- The factor measures sensitivity to semiconductor stocks, not AI spending.
+Let γ̂ be the main estimate and [L, U] its 95% Newey–West confidence interval. A meaningful increase starts at γ = 0.05 (D-007), equivalent to an additional 5 basis points of copper-minus-zinc return per 1% semiconductor return, holding controls fixed.
+
+For γ̂ > 0, flag either pre-ChatGPT placebo as comparable if its estimate is at least 0.75 × γ̂ (D-008). Report both placebo estimates and their 95% confidence intervals. The flag applies regardless of statistical significance.
+
+- **Supports a meaningful rise** if γ̂ ≥ 0.05, L > 0 and neither placebo is comparable.
+- **Challenges a meaningful rise** if U < 0.05.
+- **Leaves open** in all other cases.
+
+Report separately whether the main interval lies entirely above 0.05, entirely below it, or includes it. The regression measures semiconductor sensitivity and cannot isolate AI spending.

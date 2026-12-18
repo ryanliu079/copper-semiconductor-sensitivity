@@ -58,3 +58,15 @@ Status: DECIDED 2026-12-18 · Codex · Ryan approved: yes
 Question: How do we treat days where a control is missing (e.g. FRED gaps) but both markets traded? Options: drop the day, or carry the series forward.
 Decision: Compound scheduled closures in either market to the next common observation, summing log returns and yield changes. Exclude and log intervals affected by unexpected gaps or missing required futures closes.
 Reason: Matched intervals preserve holiday moves. Forward-filling gaps would impose zero changes.
+
+## D-007 · Economically meaningful increase
+Status: DECIDED 2026-12-18 · Codex · Ryan approved: yes
+Options: Judge direction alone or set a minimum economically meaningful increase.
+Decision: Set the minimum at γ = 0.05. Apply the verdict rules in SPEC.md and report where the 95% interval falls relative to 0.05.
+Reason: A 5% semiconductor move implies an additional 25 basis points of relative copper return at this threshold, a judgement-based benchmark for commodity risk.
+
+## D-008 · Comparable placebo
+Status: DECIDED 2026-12-18 · Codex · Ryan approved: yes
+Options: Compare magnitudes alone or also require statistical significance.
+Decision: For a positive main estimate, flag either placebo reaching at least 75% of that estimate in the same direction. Report both 95% intervals regardless of the flags.
+Reason: A similar increase before ChatGPT weakens the timing interpretation. The 75% cutoff allows some variation, and the shorter placebo samples may have limited power.
