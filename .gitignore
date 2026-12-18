@@ -1,0 +1,14 @@
+# Environments
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Data: raw downloads stay local; the manifest is tracked
+data/raw/*
+!data/raw/MANIFEST.md
+data/interim/*
+data/processed/*
+!data/**/.gitkeep

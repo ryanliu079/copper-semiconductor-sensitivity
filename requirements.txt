@@ -1,0 +1,9 @@
+# Unpinned on scaffold (2026-12-18). After the first install, pin with:
+#   pip freeze > requirements.lock.txt
+pandas
+numpy
+statsmodels
+matplotlib
+yfinance
+akshare
+pytest
