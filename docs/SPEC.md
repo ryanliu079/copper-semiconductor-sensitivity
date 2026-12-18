@@ -18,39 +18,43 @@ $$
 
 | Symbol | Series | Source | Transformation | Status |
 | --- | --- | --- | --- | --- |
-| r_Cu | SHFE copper (CU) | SHFE downloads | same-contract close-to-close log return | roll rule TBD (D-001) |
-| r_Zn | SHFE zinc (ZN) | SHFE downloads | same-contract close-to-close log return | roll rule TBD (D-001) |
-| A | Semiconductor factor | TBD: FRED `NASDAQSOX` (proposed) or SMH | log return, US-dated, mapped to SHFE day | TBD (D-002) |
+| r_Cu | SHFE copper (CU) | SHFE downloads | same-contract close-to-close log return | prior-session open interest leader (D-001) |
+| r_Zn | SHFE zinc (ZN) | SHFE downloads | same-contract close-to-close log return | prior-session open interest leader (D-001) |
+| A | Semiconductor factor | FRED `NASDAQSOX` | log return, US-dated, mapped to SHFE day | fixed (D-002) |
 | X₁ | S&P 500 | FRED `SP500` | log return, US-dated | fixed |
 | X₂ | CSI 300 | AKShare `sh000300` | log return, Shanghai-dated | fixed |
 | X₃ | Broad US dollar index | FRED `DTWEXBGS` | log return, US-dated | fixed |
 | X₄ | 10-year Treasury yield | FRED `DGS10` | first difference (pp), US-dated | fixed |
-| Post | ChatGPT break | — | 1 if SHFE date ≥ 2022-11-30 | calendar TBD (D-005) |
+| Post | ChatGPT break | — | 1 if SHFE date ≥ 2022-11-30 | fixed (D-005) |
 
 ## Sample
 
-- Download from 2017-12-01. The estimation sample starts at the first SHFE trading day of January 2018 and ends at the last date common to all series at download time: TBD.
-- Missing-data rule: TBD (D-006).
+- Download from 2017-12-01. The estimation sample starts at the first SHFE trading day of January 2018 and ends at the last date common to all series at download time. Record the realized endpoint with the results.
+- Exclude and log intervals affected by unexpected gaps or missing required futures closes (D-006).
 
 ## Timing
+
+- For CU, ZN, AL and AU select the highest open interest contract as of the prior SHFE session. Use the selected contract’s own previous close on roll days.
 
 - SHFE trading day *t* = night session from the preceding working day + day session to 15:00 Beijing. Use the close (收盘价), not settlement (结算价).
 - US series on SHFE day *t* = the most recent US session that closed before 15:00 Beijing on *t*, using explicit timezone conversion.
 - CSI 300 uses the same Shanghai date.
-- If only one market is open, compound its returns into the next common trading day.
+- If only one market is open, compound its returns into the next common trading day in either direction. Sum log returns and yield changes.
 
 ## Inference
 
-- OLS with Newey–West HAC standard errors. Lags: TBD (D-003).
+- OLS with Newey–West HAC standard errors. Use floor(4·(T/100)^(2/9)) lags for each sample of T observations (D-003).
 - Report coefficient, standard error, 95% CI, N, and sample dates.
 
 ## Pre-specified robustness checks
 
-1. Placebo break dates before 2022: TBD dates (D-004).
-2. Second break in H1 2025: TBD exact date (D-004).
+1. Test 2020-01-01 and 2021-01-01 separately using only SHFE dates before 2022-11-30 (D-004).
+2. Replace the main cutoff with 2025-01-01 on the full sample (D-004). Each cutoff applies from the first eligible observation on or after that date.
 3. Aluminium in place of zinc, and copper alone (no differencing).
 4. Drop the largest 1% of days by |r_Cu − r_Zn|.
-5. Alternative semiconductor factor (whichever of NASDAQSOX/SMH is not primary).
+5. Use adjusted SMH log returns in place of NASDAQSOX.
+6. Repeat the main CI with five HAC lags.
+7. Shift the SHFE cutoff to 2022-12-01.
 
 ## Interpretation rule
 
