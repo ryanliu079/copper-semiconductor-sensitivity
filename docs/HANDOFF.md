@@ -6,7 +6,7 @@ Read this at the start of every session. Add new entries at the **top**.
 
 | Task | Agent | Files | Since |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| Download and verify public data | Claude | `src/copper_ai/download.py`, `data/raw/`, `data/raw/MANIFEST.md`, `requirements.txt` | 2026-12-18 |
 
 ---
 
