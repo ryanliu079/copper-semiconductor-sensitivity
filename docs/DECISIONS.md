@@ -70,3 +70,39 @@ Status: DECIDED 2026-12-18 · Codex · Ryan approved: yes
 Options: Compare magnitudes alone or also require statistical significance.
 Decision: For a positive main estimate, flag either placebo reaching at least 75% of that estimate in the same direction. Report both 95% intervals regardless of the flags.
 Reason: A similar increase before ChatGPT weakens the timing interpretation. The 75% cutoff allows some variation, and the shorter placebo samples may have limited power.
+
+## D-009 · Interval construction
+Status: DECIDED 2026-12-22 · Claude · Ryan approved: yes
+Question: Which critical values and small-sample treatment give the "95% Newey–West interval"?
+Options: normal critical values with no correction; t critical values with T/(T−k) scaling.
+Decision: Bartlett kernel, normal critical values (±1.96 standard errors), no small-sample correction.
+Reason: Standard large-sample version. At about 2,000 observations the alternative widens intervals by about 0.4%.
+
+## D-010 · Rounding for the largest 1% of days
+Status: DECIDED 2026-12-22 · Claude · Ryan approved: yes
+Question: How many observations does "drop the largest 1%" remove when 1% is not a whole number?
+Options: round up; round down; round to nearest.
+Decision: Round up: 21 of the current 2,069. Recompute the lag length on the smaller sample.
+Reason: Removes at least 1%. Fixed before estimation.
+
+## D-011 · Lags across excluded intervals
+Status: DECIDED 2026-12-22 · Claude · Ryan approved: yes
+Question: How do Newey–West lags treat observations on either side of an excluded or dropped interval?
+Options: treat them as adjacent; count lags in calendar time.
+Decision: Treat them as adjacent.
+Reason: Few intervals are affected (18 excluded in the main sample), and it is the standard estimator on the retained rows.
+
+These three were settled before any estimation on real data. They fill in details and do not change the main equation.
+
+## D-012 · Blank dollar and Treasury values
+Status: DECIDED 2026-12-22 · Claude · Ryan approved: yes (the merge and the exclusion; see the note on 2021-12-31)
+Question: How does D-006 apply on the 27 dates when US stocks traded but DTWEXBGS, or both DTWEXBGS and DGS10, are blank?
+Decision: Merge the 17 dates with both blank (Columbus and Veterans Day closures) into the next common observation. On the 10 dollar-only dates, exclude and log each interval that starts or ends on the gap.
+Reason: The first group are scheduled closures and the second are unexpected gaps.
+Note: Nine of the 10 gaps are interval endpoints, giving 18 exclusions. The tenth, 2021-12-31, falls inside the New Year interval ending SHFE 2022-01-04. Both endpoint values exist, so that interval is kept. Ryan was told that this gap excludes nothing but was not asked about it separately. Recorded before estimation.
+
+## D-013 · Independent reviewer in place of Codex
+Status: DECIDED 2026-12-22 · Claude · Ryan approved: yes
+Question: Can estimation go ahead without a Codex review of the returns and alignment?
+Decision: Yes. An independent Claude reviewer rebuilt both from the rules and raw data before reading the code. AGENTS.md section 7 now allows this.
+Reason: Codex is not working today. The rebuild matched all 2,069 observations. Limitation: both are Claude, so a shared blind spot is possible.

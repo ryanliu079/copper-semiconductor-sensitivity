@@ -1,21 +1,45 @@
-"""Rerun the whole analysis from data/raw/. The 'done' criterion is that this works.
+"""Rerun the analysis from data/raw/.
 
 Usage: python scripts/run_all.py [--download]
 """
 import argparse
+import json
+import sys
+from pathlib import Path
 
-from copper_ai import download, model, panel, plots  # noqa: F401
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from copper_ai import download, effect_size, model, panel, plots  # noqa: E402
+from copper_ai.paths import DATA_PROCESSED, TABLES  # noqa: E402
+
+import pandas as pd  # noqa: E402
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--download", action="store_true", help="refresh data/raw first")
+    parser.add_argument("--download", action="store_true", help="fetch new raw files first")
     args = parser.parse_args()
 
     if args.download:
         download.download_all()
-    # TODO: build panel -> main regression -> robustness -> figures/tables
-    raise NotImplementedError("Pipeline not built yet; see docs/HANDOFF.md")
+    data = panel.build_panel()
+    print(f"panel: {len(data)} observations, {data.index[0].date()} to {data.index[-1].date()}")
+
+    daily = pd.read_csv(DATA_PROCESSED / "shfe_daily_returns.csv", index_col="date", parse_dates=True)
+    plots.plot_copper_gold_correlation(daily["cu_ret"], daily["au_ret"])
+    effect_size.write_effect_size_table()
+
+    main_table = model.summarise(model.main_regression(data))
+    main_table.to_csv(TABLES / "main_regression.csv")
+    checks = model.robustness(data)
+    checks.to_csv(TABLES / "robustness.csv")
+    plots.plot_rolling_sensitivity(model.rolling_sensitivity(data))
+
+    key = main_table.loc[model.KEY_TERM]
+    placebos = checks.loc[[f"placebo_{d}" for d in model.PLACEBO_DATES], "estimate"]
+    outcome = model.verdict(key["coef"], key["lower"], key["upper"], placebos)
+    (TABLES / "verdict.json").write_text(json.dumps(outcome, indent=2) + "\n")
+    print(main_table.to_string(), checks.to_string(), outcome, sep="\n\n")
 
 
 if __name__ == "__main__":

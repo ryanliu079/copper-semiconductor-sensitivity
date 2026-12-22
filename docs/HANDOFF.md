@@ -6,9 +6,37 @@ Read this at the start of every session. Add new entries at the **top**.
 
 | Task | Agent | Files | Since |
 | --- | --- | --- | --- |
-| Download and verify public data | Claude | `src/copper_ai/download.py`, `data/raw/`, `data/raw/MANIFEST.md`, `requirements.txt` | 2026-12-18 |
 
 ---
+
+## 2026-12-22 · Claude · Build pipeline, review, main regression
+Done: Same-contract returns, calendar alignment, panel, regression and robustness code, two charts, effect-size table, sourced case studies. After the review passed, ran the frozen specification with Ryan's approval (D-013).
+Result: γ = −0.100, 95% CI [−0.168, −0.032], N = 2,069, 2018-01-02 to 2026-12-21, 7 lags. The SPEC rule gives "challenges a meaningful rise".
+Read with care:
+- Copper alone shows no clear change (+0.011, CI [−0.078, +0.100]). The fall in the difference comes from zinc: zinc alone gives +0.111, CI [+0.024, +0.198]. The zinc-alone run is exploratory, not pre-specified.
+- With aluminium as the base, γ is −0.021 and its interval includes zero.
+- Rolling sensitivity peaks at about 0.2 in windows ending in 2022, before ChatGPT.
+- Semiconductor and S&P 500 returns are highly correlated (0.85 before, 0.80 after), and the S&P interaction is positive (+0.219).
+Files changed: `src/copper_ai/` (futures, calendar_align, panel, model, plots, effect_size, clean, download), `scripts/run_all.py`, `tests/`, `outputs/`, `reports/case_studies.md`, `AGENTS.md` (section 7 review rule), `docs/DECISIONS.md` (D-009 to D-013).
+Checks run: `pytest` 104 passed. Independent Claude reviewer (not Codex) rebuilt the panel from the rules and raw data: all 2,069 rows and 13 columns match. Its three latent gap-handling defects were fixed; the panel was unchanged. Main estimate, SE and CI reproduced in separate numpy code. Dropping the 2022-01-04 interval (D-012) gives −0.101.
+Open questions / for review: effect-size ranges need Ryan's agreement; `reports/case_studies.md` has TODOs for exact release times and the Meta consensus; no tests for `clean.py`.
+Next: two-page report with three charts.
+
+## 2026-12-22 · Claude · Download and verify public data
+Done: Downloaded all raw series: official SHFE yearly zips 2017–2026 plus daily files for 1–21 Dec 2026, four FRED series, CSI 300, SMH and SOXX. Wrote `download.py` and an SHFE contract-level reader in `clean.py`. Built `.venv` and pinned packages. No returns, alignment or estimation.
+Files changed: `src/copper_ai/download.py`, `src/copper_ai/clean.py` (new), `requirements.txt`, `requirements.lock.txt` (new), `data/raw/MANIFEST.md`, `docs/HANDOFF.md`. 32 raw files (gitignored).
+Checks run:
+- Reference closes match: NASDAQSOX 1,287.70 and SP500 2,695.81 on 2018-01-02.
+- SHFE: CU, ZN, AL, AU each have 2,197 sessions from 2017-12-01 to 2026-12-21, the same dates as CSI 300. No duplicate contract-days or missing closes. SHFE's own previous-close column matches our lagged close on all 95,532 rows compared (yearly files only).
+- Yearly files match SHFE daily files on 2018-01-02, 2018-01-03 and 2022-11-30.
+- The prior-session open-interest leader (D-001) has its close and previous close on every day.
+- `pytest`: 2 passed, 7 skipped (futures and calendar placeholders).
+- Not done: AKShare cross-check of SHFE prices; a full run of `download_all()` (its parts were run separately).
+Open questions / for review:
+- FRED ends 2026-12-18, which is enough for SHFE 2026-12-21.
+- Stocks traded but DGS10 and DTWEXBGS are both blank on 17 days, all Columbus or Veterans Day closures. DTWEXBGS alone is blank on 10 more: 2018-03-02, 2018-03-21, 2019-01-14, 2019-02-20, 2019-12-24, 2020-11-27, 2020-12-24, 2021-01-20, 2021-12-31, 2023-11-10. Proposed reading of D-006: compound across the 17 scheduled closures, exclude and log intervals affected by the other 10. Ryan approved the same day (D-012).
+- Reading the SHFE workbooks takes about 50 s, so cache the contract table in `data/interim/`.
+Next: Build same-contract returns (`futures.py`) and calendar alignment (`calendar_align.py`) with tests, then Codex reviews both before estimation.
 
 ## 2026-12-18 · Codex · Freeze approved specification
 Done: Ryan approved D-007 and D-008. Froze SPEC.md on 2026-12-18 before estimation with the 0.05 economic threshold and 75% placebo rule.

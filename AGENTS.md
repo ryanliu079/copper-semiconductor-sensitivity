@@ -127,7 +127,7 @@ Two agents work in this folder. Ryan assigns tasks and has the final say.
    Next: …
    ```
 4. **Methodological choices go in `docs/DECISIONS.md`**, not buried in code comments. Format: date, agent, decision, alternatives considered, reason, whether Ryan approved.
-5. **Cross-review:** when one agent builds a data-construction step (returns, rolls, calendar alignment), the other reviews it before it feeds a regression. Note the review in HANDOFF.
+5. **Cross-review:** when one agent builds a data-construction step (returns, rolls, calendar alignment), the other reviews it before it feeds a regression. If the other agent is not working that day, an independent reviewer agent may stand in: it must rebuild the step from the rules and raw data before reading the code, and compare every value. Note the review, and who did it, in HANDOFF.
 6. **Don't rewrite the other agent's work silently.** If you think something is wrong, say so in HANDOFF (or fix it and say exactly what and why).
 7. If the folder is a git repo, make small commits and prefix messages with the agent: `[codex] …` / `[claude] …`.
 
