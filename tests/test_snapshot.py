@@ -46,3 +46,16 @@ def test_workbook_manifest_counts_contract_days(tmp_path):
         archive.writestr("prices.xlsx", buf.getvalue())
     snapshot.record(tmp_path, path, "https://example.org")
     assert "2 | 2025-01-02 | 2025-01-03 | 0" in (tmp_path / "MANIFEST.md").read_text()
+
+
+def test_failure_after_fred_leaves_previous_snapshot_active(tmp_path, monkeypatch):
+    monkeypatch.setattr(download, "DATA_RAW", tmp_path)
+    monkeypatch.setattr(download, "_today", lambda: "2026-12-22")
+    monkeypatch.setattr(download, "_get", lambda url: b"observation_date,X\n2026-12-18,1\n")
+    def fail(tickers):
+        raise ConnectionError("interrupted")
+    monkeypatch.setattr(download, "download_etfs", fail)
+    with pytest.raises(ConnectionError):
+        download.download_all()
+    assert snapshot.latest(tmp_path) == tmp_path
+    assert len((tmp_path / "MANIFEST.md").read_text().splitlines()) == 4
