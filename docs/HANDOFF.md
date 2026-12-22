@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Codex · Review combined/review-fixes at 5c0bef2
+Done: Reviewed both parent diffs, refreshed-data validation, exploratory outputs and the report. The current main finding holds.
+Files changed: docs/HANDOFF.md only.
+Checks run: 163 tests passed. Fresh git archive with 33 local raw files and no caches reproduced all processed data and outputs byte for byte, plus identical two-page PDF text. No live downloads. Exploratory p-values rerun with project code.
+Open questions / for review: A simulated missing current-year archive passed _check_shfe with recent daily files only. snapshot.describe accepted CPER without Adj Close. A synthetic +0.010 estimate with CI [−0.020,+0.040] passed the PDF guard and printed a fall. The appendix CPER tariff and trimmed estimates round to +0.079 and +0.081 respectively. The best break date maximizes a Wald statistic, with no likelihood estimate.
+Next: Validate coverage and schemas before COMPLETE, allow explicit selection of the dated raw sample, check narrative against the estimates and generate appendix figures from tables.
+
 ## 2026-12-22 · Claude · Combined review fixes on combined/review-fixes
 Done: Merged claude/review-fixes and codex/review-fixes at Ryan's request. The specification, estimates and verdict are unchanged.
 From Codex: dated download folders with a COMPLETE marker, logging of each file as it is saved, report numbers generated into LaTeX, `run_all.py --report`.
