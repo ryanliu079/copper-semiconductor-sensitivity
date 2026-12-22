@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Codex · Close combined review findings
+Done: Validated CSV schemas, matched ETF quotes and actual coverage for all four SHFE products before activating a download. The dated publication checks unrounded estimates and intervals. Its appendix now generates all three tables and labels the peak Wald date correctly. Restored Claude's earlier exploratory handoff from the original worktree.
+Files changed: scripts/run_all.py, src/copper_ai/{download,snapshot,report,us_copper}.py, tests/{test_raw_files,test_snapshot,test_report}.py, reports/exploratory_appendix.md and its .in template, outputs/tables/exploratory_cper_data_checks.csv, docs/HANDOFF.md.
+Checks run: 172 tests passed. Validated all 33 archived files in a dated folder. A clean build with no caches reproduced processed files, outputs and appendix byte for byte and identical two-page PDF text. Main result and frozen specification unchanged. No live downloads.
+Open questions / for review: The final CPER quote on Dec 21 is blank beyond the Dec 18 US sample. The validator accepts this trailing gap and rejects gaps within the matched sample. Effect-size ranges remain illustrative.
+Next: Rebuild the publication with `python scripts/run_all.py --snapshot original --report`. Use `--snapshot YYYY-MM-DD` for a completed refresh. Revisit the narrative before publishing another sample.
+
 ## 2026-12-22 · Codex · Review combined/review-fixes at 5c0bef2
 Done: Reviewed both parent diffs, refreshed-data validation, exploratory outputs and the report. The current main finding holds.
 Files changed: docs/HANDOFF.md only.
@@ -63,6 +70,14 @@ Open questions / for review:
 - report.tex lines 60–77. [Linköping Table 8B](https://www.diva-portal.org/smash/get/diva2:2085662/FULLTEXT01.pdf#page=49) reports 3.53% of ten-trading-day forecast-error variance attributed to AI portfolio shocks. An illustrative annual demand shock cannot establish daily detectability. Use the same return convention across assets. Matched SOX log returns were −10.92% for SHFE 16–20 Nov 2026 and −11.36% for 23 Nov. [DeepSeek V3](https://api-docs.deepseek.com/news/news1226/) launched 26 Dec 2024 (case_studies.md line 9).
 - report.tex line 88. run_all.py does not generate the event summaries, R², descriptive correlations or report text. --download ignores the returned manifest records and independently picks the latest files per series on rebuild. A partial refresh can mix vintages. In panel.py lines 41–45 a simulated joint USD/yield gap on 12 Nov 2026 was incorrectly accepted as a holiday. No observed impact on this vintage.
 Next: Correct the report and generate its descriptive numbers from the pipeline. Add refresh and raw reader tests. Keep the frozen model.
+
+## 2026-12-22 · Claude · Exploratory basket and break-date tests
+Done: Wrote `docs/EXPLORATORY_PLAN.md`, then ran both tests with Ryan's approval. Main specification and verdict unchanged.
+Result: copper − four metals without zinc γ = −0.011 [−0.073, +0.051]; zinc − the same basket +0.089 [+0.019, +0.159]. Copper − zinc has a break (p = 0.024), most likely 2025-01-09, but the date is imprecise: the statistic is nearly as high from mid-2022.
+Files changed: `docs/EXPLORATORY_PLAN.md`, `src/copper_ai/exploratory.py`, `scripts/run_exploratory.py`, `tests/test_exploratory.py`, `reports/exploratory_appendix.md`, `outputs/tables/exploratory_*.csv`; `clean.py`, `futures.py` and `panel.py` now accept other metals.
+Checks run: `pytest` 110 passed. Original four metals unchanged after the reader change. All returns rebuilt with separate loop code; the three key estimates and standard errors match. New metals match SHFE's previous-close column on every row that has one. Break statistics match the main regression code at sampled dates; the bootstrap itself was not independently rebuilt.
+Open questions / for review: whether to add US-traded copper (Ryan's idea, new data source).
+Next: Ryan to decide on US data.
 
 ## 2026-12-22 · Claude · Two-page report and Notion log
 Done: Wrote the two-page report with three charts, added the comparison chart and the exploratory zinc-alone table to the pipeline, closed five of six case study gaps, and logged the results on the Notion project page.
