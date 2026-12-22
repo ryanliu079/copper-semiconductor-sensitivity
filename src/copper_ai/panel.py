@@ -19,13 +19,13 @@ def _newest(pattern: str) -> Path:
     return files[-1]
 
 
-def load_contracts() -> pd.DataFrame:
+def load_contracts(products: tuple[str, ...] = clean.PRODUCTS, name: str = "shfe_contracts") -> pd.DataFrame:
     """SHFE contract table, cached because parsing the workbooks takes about 50 s."""
-    cache = DATA_INTERIM / "shfe_contracts.csv.gz"
+    cache = DATA_INTERIM / f"{name}.csv.gz"
     inputs = [*DATA_RAW.glob("shfe_*"), Path(clean.__file__)]
     if cache.exists() and cache.stat().st_mtime > max(p.stat().st_mtime for p in inputs):
         return pd.read_csv(cache, parse_dates=["date"])
-    df = clean.load_shfe()
+    df = clean.load_shfe(products=products)
     df.to_csv(cache, index=False)
     return df
 

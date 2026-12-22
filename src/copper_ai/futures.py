@@ -43,12 +43,12 @@ def same_contract_returns(contracts: pd.DataFrame, selected: pd.Series) -> pd.Se
     return pd.Series(np.where(column >= 0, values, np.nan), index=returns.index, name="ret")
 
 
-def shfe_returns(contracts: pd.DataFrame) -> pd.DataFrame:
-    """Daily returns cu_ret, zn_ret, al_ret and au_ret from the full contract table."""
+def shfe_returns(contracts: pd.DataFrame, products: tuple[str, ...] = PRODUCTS) -> pd.DataFrame:
+    """Daily returns, by default cu_ret, zn_ret, al_ret and au_ret, from the full contract table."""
     product = contracts["contract"].str[:2]
     sessions = pd.DatetimeIndex(sorted(contracts["date"].unique()))
     out = {}
-    for p in PRODUCTS:
+    for p in products:
         table = contracts[product == p]
         if table.empty:
             raise ValueError(f"no {p} contracts")
