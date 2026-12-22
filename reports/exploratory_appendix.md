@@ -28,7 +28,7 @@ The search tried every date from May 2019 to August 2025.
 | Copper alone | 23 May 2019 | 0.069 |
 | Zinc alone | 24 March 2023 | 0.099 |
 
-Copper minus zinc has a break, but the most likely date is 488 observations after ChatGPT. Under the reading fixed in advance, the timing does not favour ChatGPT. The date is imprecise, though: the evidence is almost as strong from mid-2022 to 2025, including late 2022, so ChatGPT is not ruled out either. Copper alone and the copper-minus-basket series show no clear break at the 5% level.
+Copper minus zinc has a break, but the most likely date is 488 observations after ChatGPT. Under the reading fixed in advance, the timing does not favour ChatGPT. The date is imprecise, though: the evidence is nearly as strong from late 2022 to mid-2023, weakens in 2024 and returns in early 2025, so ChatGPT is not ruled out either. Copper alone and the copper-minus-basket series show no clear break at the 5% level.
 
 ## 3. US-traded copper shows no clear change
 
@@ -43,12 +43,12 @@ CPER is a US copper futures fund that closes at 16:00 New York, the same time as
 | Placebo break, January 2020 | +0.120 | −0.015 to +0.254 | 1,126 |
 | Placebo break, January 2021 | −0.039 | −0.189 to +0.110 | 1,126 |
 
-Under the reading fixed in advance, there is no clear change. The interval includes both zero and 0.05, so this neither shows a rise nor rules one out. The estimates are positive, but the January 2020 placebo is larger than the key estimate, so a similar rise appears before ChatGPT.
+Under the reading fixed in advance, there is no clear change. The interval includes both zero and 0.05, so this neither shows a rise nor rules one out. The estimates are positive, but the January 2020 placebo is larger than the key estimate, and the two placebos are imprecise and differ in sign.
 
 CPER traded thinly at first (a median of about 5,100 shares a day in 2018, against 544,000 in 2026). Out-of-date early prices could understate the sensitivity before ChatGPT and push γ up. Six sessions had no trading, well under the 2% limit set in advance.
 
 ## Limits
 
-Several tests were run, so one may look significant by chance. A single break cannot describe a rise and later fall. The changes these tests could reliably detect are about 0.08 to 0.10, so smaller real changes could be missed. Trading in the selected nickel contract stopped for one day during the March 2022 nickel crisis.
+Several tests were run, so one may look significant by chance. A single break cannot describe a rise and later fall. The change each test could reliably detect (2.8 standard errors) is about 0.08 to 0.10 for the copper-minus-zinc and basket tests, 0.13 for Shanghai copper alone and 0.14 for CPER, so smaller real changes could be missed. Trading in the selected nickel contract stopped for one day during the March 2022 nickel crisis.
 
 Rerun with `python scripts/run_exploratory.py` and `python scripts/run_us_copper.py`.

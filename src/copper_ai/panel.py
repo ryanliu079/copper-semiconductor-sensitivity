@@ -36,6 +36,8 @@ def check_us_levels(us: pd.DataFrame) -> pd.DataFrame:
     if not spx.equals(smh):
         raise ValueError(f"SP500 and SMH sessions differ: {list(spx.symmetric_difference(smh).date)}")
     d = us.index[us["spx"].notna() & us["usd"].isna() & us["ust10"].isna()]
+    # Blanks after the last dollar or yield value are publication lag; align() trims that tail.
+    d = d[d <= us[["usd", "ust10"]].dropna(how="all").index.max()]
     columbus = (d.month == 10) & (d.day_of_week == 0) & (d.day >= 8) & (d.day <= 14)
     # Veterans Day is 11 November, observed on Monday the 12th when the 11th is a Sunday.
     # The bond market does not close on the Friday when the 11th is a Saturday.

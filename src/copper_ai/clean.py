@@ -70,7 +70,8 @@ def vintage(raw: Path = DATA_RAW) -> str:
         name, day = p.stem.rsplit("_", 1)
         names.setdefault(day, set()).add(name)
     for day in sorted(names, reverse=True):
-        # The current year's zip may not exist yet in January. Lost sessions are caught in align().
+        # The current year's zip may not exist yet in January. This checks names only,
+        # so it does not catch missing daily files or a truncated file.
         years = {f"shfe_futures_{y}" for y in range(2017, int(day[:4]))}
         missing = (REQUIRED | years) - names[day]
         if not missing:

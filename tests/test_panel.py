@@ -82,10 +82,20 @@ def test_bond_holidays_are_allowed(raw):
     ("2024-10-15", False),
 ])
 def test_only_real_bond_holidays_pass(day, allowed):
-    us = pd.DataFrame(1.0, index=pd.bdate_range(day, periods=1), columns=["spx", "semi", "smh", "usd", "ust10"])
+    us = pd.DataFrame(1.0, index=pd.bdate_range(end=pd.Timestamp(day) + pd.offsets.BDay(2), periods=5), columns=["spx", "semi", "smh", "usd", "ust10"])
     us.loc[day, ["usd", "ust10"]] = np.nan
     if allowed:
         pn.check_us_levels(us)
     else:
         with pytest.raises(ValueError):
             pn.check_us_levels(us)
+
+
+def test_publication_lag_at_the_end_is_not_a_gap():
+    us = pd.DataFrame(1.0, index=pd.bdate_range("2026-12-14", periods=5), columns=["spx", "semi", "smh", "usd", "ust10"])
+    us.loc["2026-12-16":, "usd"] = np.nan
+    us.loc["2026-12-17":, "ust10"] = np.nan
+    pn.check_us_levels(us)
+    us.loc["2026-12-15", ["usd", "ust10"]] = np.nan  # a real gap in the middle still fails
+    with pytest.raises(ValueError):
+        pn.check_us_levels(us)

@@ -9,6 +9,24 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Claude · Cross-review of codex/review-fixes at 57b0507
+Done: My fixes were committed (42d8cae) before I read Codex's branch. I then rebuilt Codex's branch from the raw files in a temporary copy.
+Result: Approve with the changes below. All 113 tests pass, all outputs and the generated LaTeX values reproduce, and the panel is identical to mine. The two branches agree on every shared estimate.
+Better on Codex's branch: report numbers are generated into LaTeX, `--report` builds the PDF, and a COMPLETE marker stops an interrupted download being used. Each file is logged as it is saved.
+To fix on Codex's branch:
+- `download.py` `_save`: a retry on the same day after an interruption raises FileExistsError, so the refresh cannot finish until the next day.
+- `panel.py` `check_us_levels`: raises on normal publication lag (dollar and yield both blank at the end of the series), so a refresh can fail. The bug was in my original code and is still there. Fixed on this branch.
+- `report.tex`: "most of the difference comes from" zinc understates it (+0.111 for zinc against −0.100 in total). "Also weighed on copper" says more than The Edge article does. The thesis sentence omits that its sample is entirely after ChatGPT and uses London prices. The statement that the equation, checks and verdict rule were fixed before estimation was dropped.
+Next: Ryan to choose. Suggested merge: Codex's download storage and generated report values, with this branch's exploratory tests, report wording, extra tests and refresh fix.
+
+## 2026-12-22 · Claude · Review fixes and exploratory tests on claude/review-fixes
+Done: Fixed the seven review findings and Codex's extra points. Ran three exploratory tests planned in `docs/EXPLORATORY_PLAN.md`: metal baskets, unknown break date, and the US copper fund CPER. The main specification, estimates and verdict are unchanged.
+Result: Copper against four metals without zinc −0.011 [−0.073, +0.051]. Best break for copper minus zinc is 9 January 2025 (p = 0.024). CPER +0.055 [−0.044, +0.154], no clear change. Details in `reports/exploratory_appendix.md`.
+Files changed: `src/copper_ai/` (clean, download, futures, panel, manifest, report_stats, exploratory, us_copper), `scripts/`, `tests/`, `outputs/tables/`, `reports/`, `docs/EXPLORATORY_PLAN.md`, `data/raw/MANIFEST.md`.
+Checks run: full test suite; panel and main outputs unchanged after reparsing the raw files. A separate Claude reviewer reproduced the main, robustness, basket and key CPER estimates in its own code. Break-date p-values were only rerun with the project's code.
+Known weaknesses, not fixed because Codex's design solves the first two: `clean.vintage` accepts a download with missing daily files or a truncated file; `log_manifest` misses files saved before an interruption; a run crossing midnight splits into two dates.
+Open questions / for review: AGENTS.md section 1 still calls the thesis figure "return variance"; it is ten-day forecast-error variance. The Notion page and its PDF still hold the uncorrected report.
+
 ## 2026-12-22 · Codex · Independent audit of Claude's work at 90a5d9d
 Done: Compared GitHub main with the single clean worktree and checked the frozen spec and Notion results. The pre-specified verdict holds.
 Files changed: docs/HANDOFF.md only. No edits to the analysis, specification, report or Notion.
