@@ -1,11 +1,12 @@
 """Rerun the analysis from data/raw/.
 
-Usage: python scripts/run_all.py [--download] [--report]
+Usage: python scripts/run_all.py [--download | --snapshot original|YYYY-MM-DD] [--report]
 
 --report also runs the exploratory tests, then rebuilds reports/report.pdf (needs pdflatex).
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -20,11 +21,16 @@ import pandas as pd  # noqa: E402
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--download", action="store_true", help="fetch new raw files first")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--snapshot", help="original flat archive or a completed YYYY-MM-DD folder")
+    source.add_argument("--download", action="store_true", help="fetch new raw files first")
     parser.add_argument("--report", action="store_true", help="also run the exploratory tests and build the PDF")
     args = parser.parse_args()
 
-    if args.download:
+    if args.snapshot:
+        os.environ["COPPER_AI_SNAPSHOT"] = args.snapshot
+    elif args.download:
+        os.environ.pop("COPPER_AI_SNAPSHOT", None)
         download.download_all()
     data = panel.build_panel()
     print(f"panel: {len(data)} observations, {data.index[0].date()} to {data.index[-1].date()}")

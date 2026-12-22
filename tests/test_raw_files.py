@@ -11,7 +11,9 @@ HEAD = ["合约", "日期", "前收盘", "前结算", "收盘价", "结算价", 
 
 
 def _workbook(path, rows):
-    pd.DataFrame(rows).to_excel(path, header=False, index=False)
+    width = max(map(len, rows))
+    padded = [list(row) + [None] * (width - len(row)) for row in rows]
+    pd.DataFrame(padded).to_excel(path, header=False, index=False)
 
 
 def _zip(tmp_path, day, year, rows):

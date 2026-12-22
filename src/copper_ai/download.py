@@ -24,7 +24,7 @@ from urllib.parse import urljoin
 import pandas as pd
 import requests
 
-from copper_ai import snapshot
+from copper_ai import clean, snapshot
 from copper_ai.paths import DATA_RAW, START_DOWNLOAD
 
 FRED_SERIES = ["SP500", "NASDAQSOX", "DTWEXBGS", "DGS10"]
@@ -153,6 +153,9 @@ def download_shfe_daily(start: dt.date, end: dt.date) -> list[tuple[Path, str]]:
 
 def download_all() -> list[tuple[Path, str]]:
     """Fetch every series, check nothing is missing, then mark today's folder COMPLETE."""
+    folder = DATA_RAW / _today()
+    if (folder / "COMPLETE").is_file():
+        return []
     out = []
     for s in FRED_SERIES:
         out += download_fred(s)
@@ -162,16 +165,42 @@ def download_all() -> list[tuple[Path, str]]:
     today = dt.date.fromisoformat(_today())
     start, end = today - dt.timedelta(45), today - dt.timedelta(1)
     out += download_shfe_daily(start, end)
-    _check_shfe(DATA_RAW / _today(), start, end)
+    _check_series(folder)
+    _check_shfe(folder, end)
     (DATA_RAW / _today() / "COMPLETE").touch()
     return out
 
 
-def _check_shfe(folder: Path, start: dt.date, end: dt.date) -> None:
-    """Raise if a past year, or a recent day on which Shanghai stocks traded, has no SHFE file."""
-    years = [y for y in range(2017, end.year) if not list(folder.glob(f"shfe_futures_{y}_*.zip"))]
+def _check_series(folder: Path) -> None:
+    """Recheck even files saved on earlier attempts before activating the batch."""
+    names = [f"fred_{code}" for code in FRED_SERIES] + [f"yahoo_{code}" for code in ETFS] + ["sina_sh000300"]
+    series = {}
+    for name in names:
+        path = folder / f"{name}_{folder.name}.csv"
+        series[name] = snapshot.read_csv(path).set_index("date")
+    sessions = series["fred_SP500"]["SP500"].dropna().index
+    if not sessions.equals(series["fred_NASDAQSOX"]["NASDAQSOX"].dropna().index):
+        raise ValueError("US index sessions differ")
+    for ticker in ETFS:
+        etf = series[f"yahoo_{ticker}"].reindex(sessions)
+        if etf[["Close", "Adj Close"]].isna().any().any():
+            raise ValueError(f"{ticker} missing a close on an S&P 500 session")
+
+
+def _check_shfe(folder: Path, end: dt.date) -> None:
+    """Check the actual archive and daily coverage used by the panel, including the current year."""
     csi = pd.to_datetime(pd.read_csv(next(folder.glob("sina_sh000300_*.csv")))["date"])
-    recent = csi[(csi >= pd.Timestamp(start)) & (csi <= pd.Timestamp(end))]
-    days = [f"{d:%Y%m%d}" for d in recent if not list(folder.glob(f"shfe_daily_{d:%Y%m%d}_*.json"))]
-    if years or days:
-        raise ValueError(f"SHFE files missing for {years + days}; run --download again")
+    expected = pd.DatetimeIndex(csi[csi.between(pd.Timestamp(START_DOWNLOAD), pd.Timestamp(end))])
+    for year in range(2017, end.year):
+        if not any(folder.glob(f"shfe_futures_{year}_*.zip")):
+            raise ValueError(f"Missing SHFE archive for {year}")
+    if expected.empty or not any(folder.glob("shfe_futures_*.zip")):
+        raise ValueError("Missing SHFE archives or CSI calendar")
+    contracts = clean.load_shfe(folder)
+    if contracts.duplicated(["contract", "date"]).any():
+        raise ValueError("Duplicate SHFE contract days")
+    for product in clean.PRODUCTS:
+        dates = contracts.loc[contracts.contract.str.startswith(product), "date"]
+        missing = expected.difference(dates)
+        if len(missing):
+            raise ValueError(f"SHFE {product} missing {len(missing)} sessions starting {missing[0]:%Y%m%d}")

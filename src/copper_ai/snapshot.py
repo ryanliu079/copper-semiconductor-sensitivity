@@ -1,5 +1,9 @@
 """Keep the original flat raw archive and each later download in its own dated folder."""
+import os
+from datetime import date
 from pathlib import Path
+
+import numpy as np
 
 import pandas as pd
 
@@ -8,8 +12,53 @@ from copper_ai import clean
 
 def latest(raw: Path) -> Path:
     """Newest finished download. Only download_all writes COMPLETE, after every source succeeds."""
+    selected = os.environ.get("COPPER_AI_SNAPSHOT")
+    if selected == "original":
+        return raw
+    if selected:
+        if date.fromisoformat(selected).isoformat() != selected:
+            raise ValueError("Expected snapshot date YYYY-MM-DD")
+        folder = raw / selected
+        if not (folder / "COMPLETE").is_file():
+            raise FileNotFoundError(f"Missing or incomplete snapshot: {folder}")
+        return folder
     markers = sorted(raw.glob("????-??-??/COMPLETE"))
     return markers[-1].parent if markers else raw
+
+
+def read_csv(path: Path) -> pd.DataFrame:
+    frame = pd.read_csv(path, na_values=".")
+    source, code, _ = path.stem.split("_", 2)
+    if source == "fred":
+        day, fields = "observation_date", [code]
+    elif source == "yahoo":
+        day, fields = "Date", ["Close", "Adj Close", "Volume", "Stock Splits", "Dividends"]
+    elif source == "sina":
+        day, fields = "date", ["close"]
+    else:
+        raise ValueError(f"Unknown source: {path.name}")
+    missing = {day, *fields}.difference(frame.columns)
+    if missing:
+        raise ValueError(f"{path.name}: missing columns {sorted(missing)}")
+    if source == "fred" and list(frame.columns) != [day, code]:
+        raise ValueError(f"{path.name}: unexpected FRED columns")
+    frame["date"] = pd.to_datetime(frame[day].astype(str).str[:10], format="%Y-%m-%d")
+    if not frame.date.is_monotonic_increasing or not frame.date.is_unique:
+        raise ValueError(f"{path.name}: unordered or duplicate dates")
+    for field in fields:
+        values = pd.to_numeric(frame[field], errors="raise")
+        if source == "fred":
+            values = values.dropna()  # scheduled closures and D-012 gaps
+        if source == "yahoo" and field in {"Close", "Adj Close"} and not values.empty and pd.isna(values.iloc[-1]):
+            # The last quote can be incomplete. The batch check requires every matched US session.
+            values = values.iloc[:-1]
+        if values.empty or not np.isfinite(values).all():
+            raise ValueError(f"{path.name}: invalid {field}")
+        if field in {"Volume", "Stock Splits"} and (values < 0).any():
+            raise ValueError(f"{path.name}: negative {field}")
+        if field in {"close", "Close", "Adj Close", "NASDAQSOX", "SP500", "DTWEXBGS"} and (values <= 0).any():
+            raise ValueError(f"{path.name}: nonpositive {field}")
+    return frame
 
 
 def describe(path: Path) -> str:
@@ -20,8 +69,7 @@ def describe(path: Path) -> str:
     elif path.suffix == ".json":
         frame = clean._read_daily(path)
     else:
-        frame = pd.read_csv(path, na_values=".")
-        frame["date"] = pd.to_datetime(frame.iloc[:, 0].astype(str).str[:10])
+        frame = read_csv(path)
         if "Stock Splits" in frame:
             splits = frame.loc[frame["Stock Splits"] != 0, "Stock Splits"].tolist()
             note = f"Dividend-adjusted close. Splits {splits}"
