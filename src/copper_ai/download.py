@@ -1,4 +1,7 @@
-"""Download raw series into data/raw/ unchanged. Existing files are never overwritten.
+"""Download raw series into data/raw/<date>/ unchanged. Existing files are never overwritten.
+
+A run that is interrupted can be restarted on the same day: files already saved are kept.
+The analysis ignores a dated folder until download_all marks it COMPLETE.
 
 The only module allowed to make network calls. Sources (AGENTS.md section 3):
 - SHFE: official yearly zips (all contracts), plus official daily files for
@@ -7,19 +10,21 @@ The only module allowed to make network calls. Sources (AGENTS.md section 3):
 - yfinance: SMH, SOXX, CPER (raw and adjusted closes, dividends, splits)
 - AKShare/Sina: CSI 300 (sh000300)
 
-Each function returns (path, source_url) pairs for the files it fetched. Files already
-saved today are skipped, so an interrupted download can be resumed. download_all logs
-its files in MANIFEST.md.
+Each function returns (path, source_url) pairs for MANIFEST.md.
 """
 import datetime as dt
+import functools
 import json
+import os
+import tempfile
 import time
 from pathlib import Path
 from urllib.parse import urljoin
 
+import pandas as pd
 import requests
 
-from copper_ai.manifest import log_manifest
+from copper_ai import snapshot
 from copper_ai.paths import DATA_RAW, START_DOWNLOAD
 
 FRED_SERIES = ["SP500", "NASDAQSOX", "DTWEXBGS", "DGS10"]
@@ -28,6 +33,7 @@ SHFE_INDEX = "https://www.shfe.com.cn/reports/tradedata/datadownload/download.js
 SHFE_DAILY = "https://www.shfe.com.cn/data/tradedata/future/dailydata/kx{:%Y%m%d}.dat"
 
 
+@functools.cache  # one date per run, even if it crosses midnight
 def _today() -> str:
     return dt.date.today().isoformat()
 
@@ -46,26 +52,35 @@ def _get(url: str, tries: int = 4, missing_ok: bool = False) -> bytes | None:
             time.sleep(2 ** (i + 1))
 
 
-def _have(name: str) -> bool:
-    """True if today's copy is already saved, so an interrupted download can resume."""
-    return (DATA_RAW / name).exists()
-
-
-def _save(name: str, content: bytes) -> Path:
-    path = DATA_RAW / name
-    with open(path, "xb") as f:  # "x": refuse to overwrite raw data
-        f.write(content)
+def _save(name: str, content: bytes, url: str) -> Path:
+    folder = DATA_RAW / Path(name).stem[-10:]
+    folder.mkdir(exist_ok=True)
+    path = folder / name
+    with tempfile.TemporaryDirectory(dir=folder, prefix=".") as tmp:
+        part = Path(tmp) / name
+        part.write_bytes(content)
+        cells = snapshot.describe(part)  # an unreadable file never becomes raw data
+        os.link(part, path)  # the whole file or nothing; refuses to overwrite
+    snapshot.record(DATA_RAW, path, url, cells)
     return path
+
+
+def _have(name: str, url: str) -> bool:
+    """True if today's copy is already saved. Logs it if the last run stopped before doing so."""
+    path = DATA_RAW / Path(name).stem[-10:] / name
+    if path.exists() and not snapshot.is_logged(DATA_RAW, path):
+        snapshot.record(DATA_RAW, path, url)
+    return path.exists()
 
 
 def download_fred(series: str) -> list[tuple[Path, str]]:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}&cosd={START_DOWNLOAD}"
-    if _have(f"fred_{series}_{_today()}.csv"):
+    if _have(f"fred_{series}_{_today()}.csv", url):
         return []
     body = _get(url)
     if not body.startswith(b"observation_date"):
         raise ValueError(f"{series}: response is not a FRED CSV")
-    return [(_save(f"fred_{series}_{_today()}.csv", body), url)]
+    return [(_save(f"fred_{series}_{_today()}.csv", body, url), url)]
 
 
 def download_etfs(tickers: list[str]) -> list[tuple[Path, str]]:
@@ -73,26 +88,28 @@ def download_etfs(tickers: list[str]) -> list[tuple[Path, str]]:
 
     out = []
     for t in tickers:
-        if _have(f"yahoo_{t}_{_today()}.csv"):
+        url = f"https://finance.yahoo.com/quote/{t}/history/"
+        if _have(f"yahoo_{t}_{_today()}.csv", url):
             continue
         df = yf.Ticker(t).history(start=START_DOWNLOAD, interval="1d", auto_adjust=False, actions=True)
         if df.empty:
             raise ValueError(f"{t}: empty response")
-        path = _save(f"yahoo_{t}_{_today()}.csv", df.to_csv().encode())
-        out.append((path, f"https://finance.yahoo.com/quote/{t}/history/"))
+        path = _save(f"yahoo_{t}_{_today()}.csv", df.to_csv().encode(), url)
+        out.append((path, url))
     return out
 
 
 def download_csi300() -> list[tuple[Path, str]]:
     import akshare as ak
 
-    if _have(f"sina_sh000300_{_today()}.csv"):
+    url = "https://finance.sina.com.cn/realstock/company/sh000300/nc.shtml"
+    if _have(f"sina_sh000300_{_today()}.csv", url):
         return []
     df = ak.index_zh_daily_sina(symbol="sh000300")  # full history, unfiltered
     if df.empty:
         raise ValueError("CSI 300: empty response")
-    path = _save(f"sina_sh000300_{_today()}.csv", df.to_csv(index=False).encode())
-    return [(path, "https://finance.sina.com.cn/realstock/company/sh000300/nc.shtml (AKShare)")]
+    path = _save(f"sina_sh000300_{_today()}.csv", df.to_csv(index=False).encode(), url)
+    return [(path, url)]
 
 
 def download_shfe_years(first: int = 2017) -> list[tuple[Path, str]]:
@@ -104,12 +121,12 @@ def download_shfe_years(first: int = 2017) -> list[tuple[Path, str]]:
         url = urljoin(SHFE_INDEX, item["url"])
         if not url.startswith("https://www.shfe.com.cn/"):
             raise ValueError(f"unexpected host: {url}")
-        if _have(f"shfe_futures_{item['year']}_{_today()}.zip"):
+        if _have(f"shfe_futures_{item['year']}_{_today()}.zip", url):
             continue
         body = _get(url)
         if not body.startswith(b"PK"):
             raise ValueError(f"{url}: not a zip")
-        out.append((_save(f"shfe_futures_{item['year']}_{_today()}.zip", body), url))
+        out.append((_save(f"shfe_futures_{item['year']}_{_today()}.zip", body, url), url))
         time.sleep(1)
     return out
 
@@ -121,28 +138,40 @@ def download_shfe_daily(start: dt.date, end: dt.date) -> list[tuple[Path, str]]:
         day = start + dt.timedelta(n)
         if day.weekday() >= 5:
             continue
-        if _have(f"shfe_daily_{day:%Y%m%d}_{_today()}.json"):
-            continue
         url = SHFE_DAILY.format(day)
+        if _have(f"shfe_daily_{day:%Y%m%d}_{_today()}.json", url):
+            continue
         body = _get(url, missing_ok=True)
         time.sleep(0.5)
         if body is None:
             continue
         if "o_curinstrument" not in json.loads(body):
             raise ValueError(f"{url}: unexpected content")
-        out.append((_save(f"shfe_daily_{day:%Y%m%d}_{_today()}.json", body), url))
+        out.append((_save(f"shfe_daily_{day:%Y%m%d}_{_today()}.json", body, url), url))
     return out
 
 
 def download_all() -> list[tuple[Path, str]]:
-    """Fetch every series and log new files in MANIFEST.md. Raw data is never replaced."""
+    """Fetch every series, check nothing is missing, then mark today's folder COMPLETE."""
     out = []
     for s in FRED_SERIES:
         out += download_fred(s)
     out += download_etfs(ETFS) + download_csi300() + download_shfe_years()
     # The current-year zip stops at a month end, so overlap it with recent daily files.
     # clean.load_shfe drops the overlap. Stop at yesterday: today's file may be incomplete.
-    today = dt.date.today()
-    out += download_shfe_daily(today - dt.timedelta(45), today - dt.timedelta(1))
-    log_manifest(out)
+    today = dt.date.fromisoformat(_today())
+    start, end = today - dt.timedelta(45), today - dt.timedelta(1)
+    out += download_shfe_daily(start, end)
+    _check_shfe(DATA_RAW / _today(), start, end)
+    (DATA_RAW / _today() / "COMPLETE").touch()
     return out
+
+
+def _check_shfe(folder: Path, start: dt.date, end: dt.date) -> None:
+    """Raise if a past year, or a recent day on which Shanghai stocks traded, has no SHFE file."""
+    years = [y for y in range(2017, end.year) if not list(folder.glob(f"shfe_futures_{y}_*.zip"))]
+    csi = pd.to_datetime(pd.read_csv(next(folder.glob("sina_sh000300_*.csv")))["date"])
+    recent = csi[(csi >= pd.Timestamp(start)) & (csi <= pd.Timestamp(end))]
+    days = [f"{d:%Y%m%d}" for d in recent if not list(folder.glob(f"shfe_daily_{d:%Y%m%d}_*.json"))]
+    if years or days:
+        raise ValueError(f"SHFE files missing for {years + days}; run --download again")

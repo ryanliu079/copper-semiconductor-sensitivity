@@ -9,6 +9,15 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Claude · Combined review fixes on combined/review-fixes
+Done: Merged claude/review-fixes and codex/review-fixes at Ryan's request. The specification, estimates and verdict are unchanged.
+From Codex: dated download folders with a COMPLETE marker, logging of each file as it is saved, report numbers generated into LaTeX, `run_all.py --report`.
+From Claude: report wording, exploratory tests and appendix, `report_stats.py` with log and simple event returns, raw-reader tests, the publication-lag fix.
+Changed while merging: an interrupted download can be restarted on the same day. Files are checked before they are saved. A refresh is only marked COMPLETE if every recent Shanghai trading day has an SHFE file. `--report` also runs the exploratory tests. Codex's `descriptives.csv`, `sensitivity.csv` and `event_log_pct.csv` were dropped because `report_stats.csv` and `case_study_returns.csv` cover their report figures.
+Checks run: `pytest` 163 passed. `run_all.py --report` gives the same panel and result tables as claude/review-fixes, plus three new pre-period rows in `report_stats.csv`. A rebuild from a dated folder copy gives the same panel. The PDF has two pages.
+Not tested: a live download with the new code.
+Next: Codex or Ryan to review before merging to main. The Notion page still holds the uncorrected report. AGENTS.md section 1 still calls the thesis figure "return variance".
+
 ## 2026-12-22 · Claude · Cross-review of codex/review-fixes at 57b0507
 Done: My fixes were committed (42d8cae) before I read Codex's branch. I then rebuilt Codex's branch from the raw files in a temporary copy.
 Result: Approve with the changes below. All 113 tests pass, all outputs and the generated LaTeX values reproduce, and the panel is identical to mine. The two branches agree on every shared estimate.
@@ -26,6 +35,14 @@ Files changed: `src/copper_ai/` (clean, download, futures, panel, manifest, repo
 Checks run: full test suite; panel and main outputs unchanged after reparsing the raw files. A separate Claude reviewer reproduced the main, robustness, basket and key CPER estimates in its own code. Break-date p-values were only rerun with the project's code.
 Known weaknesses, not fixed because Codex's design solves the first two: `clean.vintage` accepts a download with missing daily files or a truncated file; `log_manifest` misses files saved before an interruption; a run crossing midnight splits into two dates.
 Open questions / for review: AGENTS.md section 1 still calls the thesis figure "return variance"; it is ten-day forecast-error variance. The Notion page and its PDF still hold the uncorrected report.
+
+## 2026-12-22 · Codex · Independent review fixes on codex/review-fixes
+Done: Corrected the holiday check, logged each raw download and isolated new batches in dated folders. Rebuilt the report with generated log returns, HAC slope intervals and descriptive statistics. Corrected the DeepSeek date and thesis interpretation. Frozen regression unchanged.
+Files changed: src/copper_ai/{panel,clean,download,snapshot,report}.py, scripts/run_all.py, tests/test_{snapshot,report}.py, outputs/tables, reports/{report.tex,report.pdf,case_studies.md}, docs/HANDOFF.md.
+Checks run: Rebuilt from original raw files. 113 tests passed. python scripts/run_all.py --report compiled two pages without overflow using pdflatex. Existing outputs unchanged. Compared Claude's parallel working files during development. All 27 matching event log returns and nine post-period estimates and confidence bounds agree. No live download. Refresh interruption tested with fixtures.
+Open questions / for review: The report is dated to the original sample. Review its narrative before updating the sample. Effect-size ranges remain illustrative. No standalone verification of the parallel CPER analysis.
+Next: Reconcile with claude/review-fixes before merging. Keep one implementation of the calculation and data selection logic. Claude's workbook reader takes an additional products argument, which clean.read_year must pass on integration. Claude's event table includes additional US windows. Retain the generated LaTeX values for the report.
+
 
 ## 2026-12-22 · Codex · Independent audit of Claude's work at 90a5d9d
 Done: Compared GitHub main with the single clean worktree and checked the frozen spec and Notion results. The pre-specified verdict holds.

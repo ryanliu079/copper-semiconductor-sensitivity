@@ -72,6 +72,8 @@ def report_stats(
         ("cu_alone", "copper alone", copper),
         ("zn_alone", "zinc alone (exploratory)", zinc),
     ]:
+        add(f"pre_sensitivity_{key}_estimate", float(fit.params[FACTOR]), "pp per 1% semiconductor return",
+            f"Pre-period semiconductor sensitivity, {label}: beta")
         for part, value in post_sensitivity(fit).items():
             what = {"estimate": "beta + gamma", "se": "HAC standard error of beta + gamma",
                     "lower": "95% HAC interval, lower", "upper": "95% HAC interval, upper"}[part]

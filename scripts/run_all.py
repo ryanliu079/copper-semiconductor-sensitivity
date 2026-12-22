@@ -1,15 +1,18 @@
 """Rerun the analysis from data/raw/.
 
-Usage: python scripts/run_all.py [--download]
+Usage: python scripts/run_all.py [--download] [--report]
+
+--report also runs the exploratory tests, then rebuilds reports/report.pdf (needs pdflatex).
 """
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from copper_ai import download, effect_size, model, panel, plots, report_stats  # noqa: E402
+from copper_ai import download, effect_size, model, panel, plots, report, report_stats  # noqa: E402
 from copper_ai.paths import DATA_PROCESSED, TABLES  # noqa: E402
 
 import pandas as pd  # noqa: E402
@@ -18,6 +21,7 @@ import pandas as pd  # noqa: E402
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--download", action="store_true", help="fetch new raw files first")
+    parser.add_argument("--report", action="store_true", help="also run the exploratory tests and build the PDF")
     args = parser.parse_args()
 
     if args.download:
@@ -60,6 +64,12 @@ def main() -> None:
     stats.to_csv(TABLES / "report_stats.csv")
     cases = report_stats.case_study_returns(daily, panel.load_us_levels()["semi"])
     cases.to_csv(TABLES / "case_study_returns.csv", index=False)
+    if args.report:
+        scripts = [Path(__file__).with_name(f"{name}.py") for name in ("run_exploratory", "run_us_copper")]
+        jobs = [subprocess.Popen([sys.executable, str(s)]) for s in scripts]
+        if any([job.wait() for job in jobs]):
+            raise SystemExit("an exploratory script failed; the report was not rebuilt")
+        report.build_pdf(outcome)
     print(main_table.to_string(), checks.to_string(), outcome, sep="\n\n")
 
 

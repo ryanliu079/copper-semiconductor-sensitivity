@@ -2,7 +2,6 @@
 import io
 import json
 import re
-import warnings
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -14,7 +13,6 @@ from copper_ai.paths import DATA_RAW
 PRODUCTS = ("cu", "zn", "al", "au")
 COLS = {"合约": "contract", "日期": "date", "交易日期": "date", "前收盘": "prev_close",
         "收盘价": "close", "结算价": "settle", "成交量": "volume", "持仓量": "open_interest"}
-REQUIRED = {"fred_SP500", "fred_NASDAQSOX", "fred_DTWEXBGS", "fred_DGS10", "yahoo_SMH", "sina_sh000300"}
 NUMERIC = ["prev_close", "close", "settle", "volume", "open_interest"]
 
 
@@ -60,36 +58,28 @@ def _read_daily(path: Path, products: tuple[str, ...] = PRODUCTS) -> pd.DataFram
     return pd.DataFrame(rows).assign(date=day, source=path.name)
 
 
-def vintage(raw: Path = DATA_RAW) -> str:
-    """Newest download date with every required file, so one run never mixes downloads.
+def _latest(paths) -> list[Path]:
+    """Keep the newest copy of each file (names end in _<download date>)."""
+    return sorted({p.stem.rsplit("_", 1)[0]: p for p in sorted(paths)}.values())
 
-    File names end in _<download date>. A newer but incomplete download is ignored with a warning.
-    """
-    names: dict[str, set[str]] = {}
-    for p in raw.glob("*_????-??-??.*"):
-        name, day = p.stem.rsplit("_", 1)
-        names.setdefault(day, set()).add(name)
-    for day in sorted(names, reverse=True):
-        # The current year's zip may not exist yet in January. This checks names only,
-        # so it does not catch missing daily files or a truncated file.
-        years = {f"shfe_futures_{y}" for y in range(2017, int(day[:4]))}
-        missing = (REQUIRED | years) - names[day]
-        if not missing:
-            return day
-        warnings.warn(f"ignoring incomplete download of {day}: missing {sorted(missing)}")
-    raise FileNotFoundError(f"no complete download in {raw}")
+
+def _jobs(path: Path, products: tuple[str, ...]) -> list[tuple]:
+    with zipfile.ZipFile(path) as z:
+        return [(str(path), n, products) for n in z.namelist() if n.lower().endswith((".xls", ".xlsx"))]
+
+
+def read_year(path: Path, products: tuple[str, ...] = PRODUCTS) -> pd.DataFrame:
+    """One yearly archive, used for the manifest."""
+    return pd.concat([_read_workbook(job) for job in _jobs(path, products)])
 
 
 def load_shfe(raw: Path = DATA_RAW, products: tuple[str, ...] = PRODUCTS) -> pd.DataFrame:
     """The given products (default CU, ZN, AL, AU) by contract and date. Duplicates are kept so callers can check them."""
-    jobs, day = [], vintage(raw)
-    for path in sorted(raw.glob(f"shfe_futures_*_{day}.zip")):
-        with zipfile.ZipFile(path) as z:
-            jobs += [(str(path), n, products) for n in z.namelist() if n.lower().endswith((".xls", ".xlsx"))]
+    jobs = [job for path in _latest(raw.glob("shfe_futures_*.zip")) for job in _jobs(path, products)]
     with ProcessPoolExecutor(max_workers=4) as pool:
         frames = list(pool.map(_read_workbook, jobs))
     covered = max(f["date"].max() for f in frames)  # yearly files win where both exist
-    frames += [d for p in sorted(raw.glob(f"shfe_daily_*_{day}.json")) if (d := _read_daily(p, products))["date"].max() > covered]
+    frames += [d for p in _latest(raw.glob("shfe_daily_*.json")) if (d := _read_daily(p, products))["date"].max() > covered]
     df = pd.concat(frames, ignore_index=True)
     for c in NUMERIC:
         df[c] = pd.to_numeric(df[c], errors="coerce")

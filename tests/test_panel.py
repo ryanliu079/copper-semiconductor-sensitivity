@@ -29,7 +29,6 @@ def raw(tmp_path, monkeypatch):
         {"contract": f"{p}1803", "date": d, "close": base + i, "settle": 9.0, "volume": 1, "open_interest": 5}
         for p, base in [("cu", 500.0), ("zn", 300.0), ("al", 200.0), ("au", 100.0)] for i, d in enumerate(CN)])
     monkeypatch.setattr(pn, "DATA_RAW", tmp_path)
-    monkeypatch.setattr(pn.clean, "vintage", lambda raw: "2018-01-11")
     monkeypatch.setattr(pn, "DATA_PROCESSED", tmp_path)
     monkeypatch.setattr(pn, "load_contracts", lambda: contracts)
     return tmp_path

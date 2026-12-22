@@ -8,7 +8,7 @@ import pandas as pd
 
 from copper_ai.calendar_align import _clock, post_dummy
 from copper_ai.model import KEY_TERM, PLACEBO_DATES, drop_largest, main_regression, summarise
-from copper_ai.panel import SAMPLE_START, _raw, load_csi, load_us_levels
+from copper_ai.panel import SAMPLE_START, _newest, load_csi, load_us_levels
 from copper_ai.paths import POST_DATE
 
 LOG_RETURNS = {"cper": "cu_ret", "semi": "semi_ret", "spx": "spx_ret", "usd": "usd_ret", "csi": "csi_ret", "smh": "smh_ret"}
@@ -18,7 +18,7 @@ MAX_ZERO_VOLUME = 0.02
 
 def load_cper() -> pd.DataFrame:
     """Raw Yahoo table, same download date as the other series, indexed by the New York calendar date as printed."""
-    df = pd.read_csv(_raw("yahoo_CPER"))
+    df = pd.read_csv(_newest("yahoo_CPER_*.csv"))
     return df.set_index(pd.DatetimeIndex(pd.to_datetime(df["Date"].str[:10]), name="date"))
 
 

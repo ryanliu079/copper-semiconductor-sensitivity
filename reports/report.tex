@@ -1,4 +1,4 @@
-% Build: latexmk -pdf report.tex (after python scripts/run_all.py)
+% Build from the project folder: python scripts/run_all.py --report
 \documentclass[10pt,a4paper]{article}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
@@ -12,12 +12,13 @@
 \setlength{\textfloatsep}{6pt}\setlength{\intextsep}{6pt}
 \setlist{nosep,leftmargin=1.2em}
 \graphicspath{{../outputs/figures/}}
+\input{../outputs/tables/report_values.tex}
 \begin{document}
 {\LARGE\bfseries Has AI changed the pricing dynamics of copper futures?\par}
 {\small Ryan Liu \textperiodcentered{} 22 December 2026 \textperiodcentered{} Independent research, public data only\par}
 
 \colorbox{blue!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Verdict: the evidence challenges a meaningful rise.}
-Copper did not become more sensitive to semiconductor stocks relative to zinc after ChatGPT. The estimated sensitivity fell by 0.100 (95\% interval $-0.168$ to $-0.032$). The test measures how prices move together, not what AI caused. For copper alone the interval allows a rise or a fall, and exploratory checks point to zinc as the metal that changed.}}
+Copper did not become more sensitive to semiconductor stocks relative to zinc after ChatGPT. The estimated sensitivity fell by \studyFall{} (95\% interval $\studyMainLo$ to $\studyMainHi$). The test measures how prices move together, not what AI caused. For copper alone the interval allows a rise or a fall, and exploratory checks point to zinc as the metal that changed.}}
 
 \section{Question and method}
 AI data centres need copper, so copper might now move more closely with AI-related stocks. I tested whether copper's daily sensitivity to semiconductor stocks rose after ChatGPT launched on 30 November 2022, using
@@ -26,20 +27,20 @@ r_{\mathrm{Cu},t}-r_{\mathrm{Zn},t}=\alpha+\beta A_t+\gamma\,(A_t\times \mathrm{
 \end{equation*}
 $A$ is the return on the PHLX Semiconductor Index and $\gamma$ is the change in sensitivity. The controls $X$ are the S\&P 500, the CSI 300, the broad US dollar index and the change in the 10-year Treasury yield. Zinc is the comparison because it shares much of copper's exposure to China and the global cycle, with a weaker AI story.
 
-The data are 2,069 observations from 2 January 2018 to 21 December 2026. Futures returns come from Shanghai Futures Exchange (SHFE) closing prices, always within one contract. Each Shanghai close is matched with the last US session that finished before it, and returns are compounded over holidays. Intervals use Newey--West errors. The equation, the checks and the verdict rule were fixed before estimation. A rise counted as meaningful at $\gamma=0.05$, or an extra 0.05 percentage points of copper-minus-zinc return for each 1\% move in semiconductors.
+The data are \studyCount{} observations from \studyStart{} to \studyEnd. Futures returns come from Shanghai Futures Exchange (SHFE) closing prices, always within one contract. Each Shanghai close is matched with the last US session that finished before it, and returns are compounded over holidays. Intervals use Newey--West errors. The equation, the checks and the verdict rule were fixed before estimation. A rise counted as meaningful at $\gamma=0.05$, or an extra 0.05 percentage points of copper-minus-zinc return for each 1\% move in semiconductors.
 
 \section{Main result}
-Before ChatGPT, a 1\% rise in semiconductors went with a 0.067 point rise in copper relative to zinc, holding the controls fixed. Afterwards the figure was $-0.033$, which cannot be told apart from zero (interval $-0.069$ to $+0.004$). The change, $\gamma=-0.100$, has an interval entirely below both zero and the 0.05 threshold. So the link weakened, with no clear evidence that it turned negative after ChatGPT. Adding the semiconductor terms raises $R^2$ from 1.14\% to 1.60\%, a gain of 0.47 percentage points. That measures fit, not the size or importance of the link.
+Before ChatGPT, a 1\% rise in semiconductors went with a \studyBefore{} point rise in copper relative to zinc, holding the controls fixed. Afterwards the figure was $\studyAfter$, which cannot be told apart from zero (interval $\studyAfterLo$ to $\studyAfterHi$). The change, $\gamma=\studyMain$, has an interval entirely below both zero and the 0.05 threshold. So the link weakened, with no clear evidence that it turned negative after ChatGPT. Adding the semiconductor terms raises $R^2$ from \studyFitWithout\% to \studyFitFull\%, a gain of \studyFitGain{} percentage points. That measures fit, not the size or importance of the link.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.78\linewidth]{gamma_comparison.pdf}
 \caption{Change in semiconductor sensitivity in each test, with 95\% intervals. Placebos use only data from before ChatGPT. Zinc alone was not planned in advance.}
 \end{figure}
 
-The negative estimate survives using the SMH fund as the semiconductor factor ($-0.102$), dropping the largest 1\% of days ($-0.063$), and moving the break to January 2025 ($-0.092$). A one-day later cutoff or five lags changes almost nothing.
+The negative estimate survives using the SMH fund as the semiconductor factor ($\studyFund$), dropping the largest 1\% of days ($\studyTrim$), and moving the break to January 2025 ($\studyLater$). A one-day later cutoff or five lags changes almost nothing.
 
 \section{What drives it}
-\textbf{The change seems to come from zinc.} For copper alone the change is $+0.011$ (interval $-0.078$ to $+0.100$). For zinc alone it is $+0.111$ ($+0.024$ to $+0.198$). Against aluminium the change is $-0.021$ and could be zero. Against the average of aluminium, lead, nickel and tin, copper changed by only $-0.011$ ($-0.073$ to $+0.051$). A US-traded copper fund (CPER), which closes at the same time as US stocks, gives $+0.055$ ($-0.044$ to $+0.154$). Neither copper-alone test rules out a meaningful rise. I ran the zinc, four-metal and CPER tests after seeing the main result, so they are leads and not findings.
+\textbf{The change seems to come from zinc.} For copper alone the change is $\studyCopper$ (interval $\studyCopperLo$ to $\studyCopperHi$). For zinc alone it is $\studyZinc$ ($\studyZincLo$ to $\studyZincHi$). Against aluminium the change is $\studyAluminium$ and could be zero. Against the average of aluminium, lead, nickel and tin, copper changed by only $\studyBasket$ ($\studyBasketLo$ to $\studyBasketHi$). A US-traded copper fund (CPER), which closes at the same time as US stocks, gives $\studyCper$ ($\studyCperLo$ to $\studyCperHi$). Neither copper-alone test rules out a meaningful rise. I ran the zinc, four-metal and CPER tests after seeing the main result, so they are leads and not findings.
 
 \begin{figure}[t]\centering
 \begin{minipage}[t]{0.485\linewidth}\centering
@@ -52,12 +53,12 @@ The negative estimate survives using the SMH fund as the semiconductor factor ($
 \end{minipage}
 \end{figure}
 
-\textbf{The timing is not clean.} Rolling sensitivity (Figure 2) peaked at 0.24 in the window ending in September 2022, before ChatGPT, then fell through 2023. Placebo breaks in January 2020 and January 2021 give positive changes of about 0.096, although both intervals include zero. So the later fall may partly be a return from an unusual 2022.
+\textbf{The timing is not clean.} Rolling sensitivity (Figure 2) peaked at \studyPeak{} in the window ending in \studyPeakMonth, before ChatGPT, then fell through 2023. Placebo breaks in January 2020 and January 2021 give positive changes of about \studyPlacebo, although both intervals include zero. So the later fall may partly be a return from an unusual 2022.
 
-\textbf{The controls matter.} Semiconductors and the S\&P 500 are highly correlated (0.85 before, 0.80 after). The S\&P 500 coefficient rose by 0.219 ($+0.076$ to $+0.362$). News that moves semiconductors and the whole US market together may be picked up there and not in $\gamma$.
+\textbf{The controls matter.} Semiconductors and the S\&P 500 are highly correlated (\studyCorrPre{} before, \studyCorrPost{} after). The S\&P 500 coefficient rose by $\studyEquity$ ($\studyEquityLo$ to $\studyEquityHi$). News that moves semiconductors and the whole US market together may be picked up there and not in $\gamma$.
 
 \section{How big could a demand effect be?}
-As a rough scale, an extra \$10bn of AI spending, at \$40m per MW and 35 tonnes of copper per MW, needs 8,750 tonnes, or 0.03\% of annual demand of 28 million tonnes. With elasticities summing to 0.5, the price effect is about 0.06\%. Changing these illustrative assumptions gives 0.01\% to 0.36\%. This is a one-off effect of annual demand, not comparable with daily returns or $\gamma$. A 2026 \href{https://www.diva-portal.org/smash/get/diva2:2085662/FULLTEXT01.pdf}{Link\"oping thesis}, covering only November 2022 to February 2026, attributes about 3.5\% of the ten-day-ahead forecast-error variance of London copper futures returns to shocks in a portfolio of AI-related stocks. It cannot show a change since ChatGPT.
+As a rough scale, an extra \$10bn of AI spending, at \$40m per MW and 35 tonnes of copper per MW, needs \studyTonnes{} tonnes, or 0.03\% of annual demand of 28 million tonnes. With elasticities summing to 0.5, the price effect is about \studySize\%. Changing these illustrative assumptions gives \studySizeLow\% to \studySizeHigh\%. This is a one-off effect of annual demand, not comparable with daily returns or $\gamma$. A 2026 \href{https://www.diva-portal.org/smash/get/diva2:2085662/FULLTEXT01.pdf}{Link\"oping thesis}, covering only November 2022 to February 2026, attributes about 3.5\% of the ten-day-ahead forecast-error variance of London copper futures returns to shocks in a portfolio of AI-related stocks. It cannot show a change since ChatGPT.
 
 \section{Four events}
 These cases are descriptive. Other news hit metals in every window, so none isolates AI. All returns in this section are log returns, except the quoted 22\%.
@@ -67,14 +68,14 @@ These cases are descriptive. Other news hit metals in every window, so none isol
 \toprule
 Event & SHFE close & Copper & Zinc & What complicates it\\
 \midrule
-DeepSeek sell-off and Alphabet guidance, early 2025 & 5 Feb 2025 & $-0.33\%$ & $-1.68\%$ & SHFE was \href{https://mondovisione.com/news/shanghai-futures-exchange-trading-schedule-during-national-holidays-for-year-20-2-20241223}{shut 28 Jan to 4 Feb}, so both events and new \href{https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-imposes-tariffs-on-imports-from-canada-mexico-and-china/}{US tariffs} share one close. Alphabet's \$75bn plan compared with \href{https://www.nbcnewyork.com/news/business/money-report/alphabet-to-report-q4-earnings-after-the-bell-tuesday/6135143/?amp=1}{\$58.84bn expected}.\\
-Meta guidance, July 2025 & 31 Jul 2025 & $-1.13\%$ & $-1.44\%$ & The US \href{https://www.argusmedia.com/en/news-and-insights/latest-market-news/2715881-cu-plummets-as-us-spares-cathodes-from-tariff-update}{spared refined copper from its tariff} on 30 July. US copper fell about 22\% from that day's settlement to \href{https://www.skillings.net/copper-price-collapse-trump-tariff/}{the next}, partly after the Shanghai close.\\
-AI sell-off, November 2026 & 16--20 Nov 2026 & $-10.30\%$ & $-3.97\%$ & Semiconductors returned $-10.92\%$ over the matching US sessions. \href{https://theedgemalaysia.com/node/826838}{Industry participants} also cited weak Chinese demand, a strong dollar and doubts about US tariffs.\\
+DeepSeek sell-off and Alphabet guidance, early 2025 & 5 Feb 2025 & $\studyReopenCu\%$ & $\studyReopenZn\%$ & SHFE was \href{https://mondovisione.com/news/shanghai-futures-exchange-trading-schedule-during-national-holidays-for-year-20-2-20241223}{shut 28 Jan to 4 Feb}, so both events and new \href{https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-imposes-tariffs-on-imports-from-canada-mexico-and-china/}{US tariffs} share one close. Alphabet's \$75bn plan compared with \href{https://www.nbcnewyork.com/news/business/money-report/alphabet-to-report-q4-earnings-after-the-bell-tuesday/6135143/?amp=1}{\$58.84bn expected}.\\
+Meta guidance, July 2025 & 31 Jul 2025 & $\studyMetaCu\%$ & $\studyMetaZn\%$ & The US \href{https://www.argusmedia.com/en/news-and-insights/latest-market-news/2715881-cu-plummets-as-us-spares-cathodes-from-tariff-update}{spared refined copper from its tariff} on 30 July. US copper fell about 22\% from that day's settlement to \href{https://www.skillings.net/copper-price-collapse-trump-tariff/}{the next}, partly after the Shanghai close.\\
+AI sell-off, November 2026 & 16--20 Nov 2026 & $\studyWeekCu\%$ & $\studyWeekZn\%$ & Semiconductors returned $\studyWeekSemi\%$ over the matching US sessions. \href{https://theedgemalaysia.com/node/826838}{Industry participants} also cited weak Chinese demand, a strong dollar and doubts about US tariffs.\\
 \bottomrule
 \end{tabular}
 \end{center}
 
-In November 2026 copper fell far more than zinc while semiconductors sold off. But when semiconductors returned another $-11.36\%$ on Friday 20 November, the next Shanghai close (23 November) was almost flat, at $-0.05\%$. On 25 November copper returned $-4.95\%$ after semiconductors returned $-8.21\%$.
+In November 2026 copper fell far more than zinc while semiconductors sold off. But when semiconductors returned another $\studyMondaySemi\%$ on Friday 20 November, the next Shanghai close (23 November) was almost flat, at $\studyMondayCu\%$. On 25 November copper returned $\studyWednesdayCu\%$ after semiconductors returned $\studyWednesdaySemi\%$.
 
 \section{Limits and conclusion}
 \begin{itemize}
@@ -84,5 +85,5 @@ In November 2026 copper fell far more than zinc while semiconductors sold off. B
 
 On the test set in advance, the data challenge a meaningful rise in copper's sensitivity to semiconductor stocks relative to zinc after ChatGPT launched. Other things changed around that date too, and why zinc's link to semiconductors rose is open.
 
-{\footnotesize\textbf{Sources and code.} SHFE, FRED (\texttt{NASDAQSOX}, \texttt{SP500}, \texttt{DTWEXBGS}, \texttt{DGS10}), Sina via AKShare (CSI 300) and Yahoo Finance (SMH, CPER). Event sources are in \texttt{reports/case\_studies.md} and follow-up tests in \texttt{reports/exploratory\_appendix.md}. The scripts in \texttt{scripts/} regenerate every result from the raw data. AI coding agents wrote the code. Claude and Codex agents each rebuilt the main dataset independently, matching every value.\par}
+{\footnotesize\textbf{Sources and code.} SHFE, FRED (\texttt{NASDAQSOX}, \texttt{SP500}, \texttt{DTWEXBGS}, \texttt{DGS10}), Sina via AKShare (CSI 300) and Yahoo Finance (SMH, CPER). Event sources are in \texttt{reports/case\_studies.md} and follow-up tests in \texttt{reports/exploratory\_appendix.md}. \texttt{scripts/run\_all.py -{}-report} regenerates every result and this PDF from the raw data. AI coding agents wrote the code. Claude and Codex agents each rebuilt the main dataset independently, matching every value.\par}
 \end{document}
