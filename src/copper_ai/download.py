@@ -17,6 +17,7 @@ from urllib.parse import urljoin
 
 import requests
 
+from copper_ai import snapshot
 from copper_ai.paths import DATA_RAW, START_DOWNLOAD
 
 FRED_SERIES = ["SP500", "NASDAQSOX", "DTWEXBGS", "DGS10"]
@@ -43,10 +44,13 @@ def _get(url: str, tries: int = 4, missing_ok: bool = False) -> bytes | None:
             time.sleep(2 ** (i + 1))
 
 
-def _save(name: str, content: bytes) -> Path:
-    path = DATA_RAW / name
+def _save(name: str, content: bytes, url: str) -> Path:
+    folder = DATA_RAW / Path(name).stem[-10:]
+    folder.mkdir(exist_ok=True)
+    path = folder / name
     with open(path, "xb") as f:  # "x": refuse to overwrite raw data
         f.write(content)
+    snapshot.record(DATA_RAW, path, url)
     return path
 
 
@@ -55,7 +59,7 @@ def download_fred(series: str) -> list[tuple[Path, str]]:
     body = _get(url)
     if not body.startswith(b"observation_date"):
         raise ValueError(f"{series}: response is not a FRED CSV")
-    return [(_save(f"fred_{series}_{_today()}.csv", body), url)]
+    return [(_save(f"fred_{series}_{_today()}.csv", body, url), url)]
 
 
 def download_etfs(tickers: list[str]) -> list[tuple[Path, str]]:
@@ -66,8 +70,9 @@ def download_etfs(tickers: list[str]) -> list[tuple[Path, str]]:
         df = yf.Ticker(t).history(start=START_DOWNLOAD, interval="1d", auto_adjust=False, actions=True)
         if df.empty:
             raise ValueError(f"{t}: empty response")
-        path = _save(f"yahoo_{t}_{_today()}.csv", df.to_csv().encode())
-        out.append((path, f"https://finance.yahoo.com/quote/{t}/history/"))
+        url = f"https://finance.yahoo.com/quote/{t}/history/"
+        path = _save(f"yahoo_{t}_{_today()}.csv", df.to_csv().encode(), url)
+        out.append((path, url))
     return out
 
 
@@ -77,8 +82,9 @@ def download_csi300() -> list[tuple[Path, str]]:
     df = ak.index_zh_daily_sina(symbol="sh000300")  # full history, unfiltered
     if df.empty:
         raise ValueError("CSI 300: empty response")
-    path = _save(f"sina_sh000300_{_today()}.csv", df.to_csv(index=False).encode())
-    return [(path, "https://finance.sina.com.cn/realstock/company/sh000300/nc.shtml (AKShare)")]
+    url = "https://finance.sina.com.cn/realstock/company/sh000300/nc.shtml"
+    path = _save(f"sina_sh000300_{_today()}.csv", df.to_csv(index=False).encode(), url)
+    return [(path, url)]
 
 
 def download_shfe_years(first: int = 2017) -> list[tuple[Path, str]]:
@@ -93,7 +99,7 @@ def download_shfe_years(first: int = 2017) -> list[tuple[Path, str]]:
         body = _get(url)
         if not body.startswith(b"PK"):
             raise ValueError(f"{url}: not a zip")
-        out.append((_save(f"shfe_futures_{item['year']}_{_today()}.zip", body), url))
+        out.append((_save(f"shfe_futures_{item['year']}_{_today()}.zip", body, url), url))
         time.sleep(1)
     return out
 
@@ -112,7 +118,7 @@ def download_shfe_daily(start: dt.date, end: dt.date) -> list[tuple[Path, str]]:
             continue
         if "o_curinstrument" not in json.loads(body):
             raise ValueError(f"{url}: unexpected content")
-        out.append((_save(f"shfe_daily_{day:%Y%m%d}_{_today()}.json", body), url))
+        out.append((_save(f"shfe_daily_{day:%Y%m%d}_{_today()}.json", body, url), url))
     return out
 
 
@@ -126,4 +132,9 @@ def download_all() -> list[tuple[Path, str]]:
     # clean.load_shfe drops the overlap. Stop at yesterday: today's file may be incomplete.
     today = dt.date.today()
     out += download_shfe_daily(today - dt.timedelta(45), today - dt.timedelta(1))
+    folders = {path.parent for path, _ in out}
+    years = {int(p.name.split("_")[2]) for p, _ in out if p.suffix == ".zip"}
+    if len(folders) != 1 or not set(range(2017, today.year)).issubset(years):
+        raise ValueError("incomplete or mixed-date SHFE download")
+    (folders.pop() / "COMPLETE").touch(exist_ok=False)
     return out

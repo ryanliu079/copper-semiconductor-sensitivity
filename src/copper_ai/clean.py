@@ -42,6 +42,13 @@ def _read_workbook(job: tuple[str, str]) -> pd.DataFrame:
     return pd.concat(out)
 
 
+def read_year(path: Path) -> pd.DataFrame:
+    """Read one archive for the manifest, including all four study metals."""
+    with zipfile.ZipFile(path) as archive:
+        jobs = [(str(path), n) for n in archive.namelist() if n.lower().endswith((".xls", ".xlsx"))]
+    return pd.concat([_read_workbook(job) for job in jobs])
+
+
 def _read_daily(path: Path) -> pd.DataFrame:
     rows = []
     for r in json.loads(path.read_bytes())["o_curinstrument"]:

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from copper_ai import clean
+from copper_ai import clean, snapshot
 from copper_ai.calendar_align import align, post_dummy
 from copper_ai.futures import shfe_returns
 from copper_ai.paths import DATA_INTERIM, DATA_PROCESSED, DATA_RAW, POST_DATE
@@ -13,7 +13,7 @@ FRED = {"semi": "NASDAQSOX", "spx": "SP500", "usd": "DTWEXBGS", "ust10": "DGS10"
 
 
 def _newest(pattern: str) -> Path:
-    files = sorted(DATA_RAW.glob(pattern))
+    files = sorted(snapshot.latest(DATA_RAW).glob(pattern))
     if not files:
         raise FileNotFoundError(f"no raw file matches {pattern}; run with --download")
     return files[-1]
@@ -22,10 +22,13 @@ def _newest(pattern: str) -> Path:
 def load_contracts() -> pd.DataFrame:
     """SHFE contract table, cached because parsing the workbooks takes about 50 s."""
     cache = DATA_INTERIM / "shfe_contracts.csv.gz"
-    inputs = [*DATA_RAW.glob("shfe_*"), Path(clean.__file__)]
+    raw = snapshot.latest(DATA_RAW)
+    if raw != DATA_RAW:
+        cache = cache.with_name(f"{raw.name}_{cache.name}")
+    inputs = [*raw.glob("shfe_*"), Path(clean.__file__)]
     if cache.exists() and cache.stat().st_mtime > max(p.stat().st_mtime for p in inputs):
         return pd.read_csv(cache, parse_dates=["date"])
-    df = clean.load_shfe()
+    df = clean.load_shfe(raw=raw)
     df.to_csv(cache, index=False)
     return df
 
@@ -40,7 +43,8 @@ def check_us_levels(us: pd.DataFrame) -> pd.DataFrame:
         raise ValueError(f"SP500 and SMH sessions differ: {list(spx.symmetric_difference(smh).date)}")
     d = us.index[us["spx"].notna() & us["usd"].isna() & us["ust10"].isna()]
     columbus = (d.month == 10) & (d.day_of_week == 0) & (d.day >= 8) & (d.day <= 14)
-    veterans = (d.month == 11) & (d.day >= 10) & (d.day <= 12)
+    # Federal Reserve banks stay open on Friday when Veterans Day falls on Saturday.
+    veterans = (d.month == 11) & ((d.day == 11) | ((d.day == 12) & (d.day_of_week == 0)))
     if not (columbus | veterans).all():
         raise ValueError(f"dollar and yield both blank on ordinary days: {list(d[~(columbus | veterans)].date)}")
     return us
