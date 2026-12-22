@@ -12,7 +12,7 @@ Source of truth for the research design: Ryan's Notion page "Has AI Changed the 
 
 - Independent research, planned for **21–25 Dec 2026**, about 13 hours in total. Public data only.
 - Semiconductor returns **proxy** for AI sentiment, but they also reflect chip cycles, consumer demand and export controls. The regression **cannot isolate AI spending**. Never write it up as if it does.
-- The expected effect is **small**. The 2026 Linköping thesis finds AI shocks explain about 3.5% of copper futures return variance. **No change is a valid result.**
+- The expected effect is **small**. The 2026 Linköping thesis attributes about 3.5% of the ten-day-ahead forecast-error variance of London copper futures returns to shocks in a portfolio of AI-related stocks. Its sample starts in November 2022, so it cannot show a change since ChatGPT. **No change is a valid result.**
 
 ## 2. Main specification (pre-registered)
 

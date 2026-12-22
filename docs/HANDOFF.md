@@ -16,7 +16,8 @@ From Claude: report wording, exploratory tests and appendix, `report_stats.py` w
 Changed while merging: an interrupted download can be restarted on the same day. Files are checked before they are saved. A refresh is only marked COMPLETE if every recent Shanghai trading day has an SHFE file. `--report` also runs the exploratory tests. Codex's `descriptives.csv`, `sensitivity.csv` and `event_log_pct.csv` were dropped because `report_stats.csv` and `case_study_returns.csv` cover their report figures.
 Checks run: `pytest` 163 passed. `run_all.py --report` gives the same panel and result tables as claude/review-fixes, plus three new pre-period rows in `report_stats.csv`. A rebuild from a dated folder copy gives the same panel. The PDF has two pages.
 Not tested: a live download with the new code.
-Next: Codex or Ryan to review before merging to main. The Notion page still holds the uncorrected report. AGENTS.md section 1 still calls the thesis figure "return variance".
+Update, same day: at Ryan's request, the Notion page now has the corrected report and results, and AGENTS.md section 1 has the corrected thesis wording.
+Next: Codex or Ryan to review before merging to main.
 
 ## 2026-12-22 · Claude · Cross-review of codex/review-fixes at 57b0507
 Done: My fixes were committed (42d8cae) before I read Codex's branch. I then rebuilt Codex's branch from the raw files in a temporary copy.
