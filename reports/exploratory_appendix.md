@@ -1,6 +1,6 @@
 # Appendix: was it copper or zinc, and when?
 
-22 December 2026. **Exploratory:** these tests were planned after seeing the main result, but written down in `docs/EXPLORATORY_PLAN.md` before being run. The main verdict is unchanged.
+22 December 2026. **Exploratory:** these tests were planned after seeing the main result, but written down in `docs/EXPLORATORY_PLAN.md` before being run. The CPER plan was written after sections 1 and 2 were known. The main verdict is unchanged.
 
 ## 1. The fall comes mostly from zinc
 
@@ -30,8 +30,25 @@ The search tried every date from May 2019 to August 2025.
 
 Copper minus zinc has a break, but the most likely date is 488 observations after ChatGPT. Under the reading fixed in advance, the timing does not favour ChatGPT. The date is imprecise, though: the evidence is almost as strong from mid-2022 to 2025, including late 2022, so ChatGPT is not ruled out either. Copper alone and the copper-minus-basket series show no clear break at the 5% level.
 
+## 3. US-traded copper shows no clear change
+
+CPER is a US copper futures fund that closes at 16:00 New York, the same time as semiconductor stocks. This removes the gap of several hours in the Shanghai test. It tests copper alone, with no zinc comparison.
+
+| Test | γ | 95% interval | Observations |
+| --- | --- | --- | --- |
+| CPER, full sample (key test) | +0.055 | −0.044 to +0.154 | 2,066 |
+| Without 25 Feb to 1 Aug 2025 (US copper tariff news) | +0.080 | −0.013 to +0.172 | 1,961 |
+| Largest 1% of days dropped | +0.080 | −0.001 to +0.162 | 2,045 |
+| SMH as the semiconductor factor | +0.061 | −0.043 to +0.166 | 2,066 |
+| Placebo break, January 2020 | +0.120 | −0.015 to +0.254 | 1,126 |
+| Placebo break, January 2021 | −0.039 | −0.189 to +0.110 | 1,126 |
+
+Under the reading fixed in advance, there is no clear change. The interval includes both zero and 0.05, so this neither shows a rise nor rules one out. The estimates are positive, but the January 2020 placebo is larger than the key estimate, so a similar rise appears before ChatGPT.
+
+CPER traded thinly at first (a median of about 5,100 shares a day in 2018, against 544,000 in 2026). Out-of-date early prices could understate the sensitivity before ChatGPT and push γ up. Six sessions had no trading, well under the 2% limit set in advance.
+
 ## Limits
 
 Several tests were run, so one may look significant by chance. A single break cannot describe a rise and later fall. The changes these tests could reliably detect are about 0.08 to 0.10, so smaller real changes could be missed. Trading in the selected nickel contract stopped for one day during the March 2022 nickel crisis.
 
-Rerun with `python scripts/run_exploratory.py`.
+Rerun with `python scripts/run_exploratory.py` and `python scripts/run_us_copper.py`.

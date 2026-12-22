@@ -4,10 +4,12 @@ The only module allowed to make network calls. Sources (AGENTS.md section 3):
 - SHFE: official yearly zips (all contracts), plus official daily files for
   sessions after the current-year zip ends
 - FRED: SP500, NASDAQSOX, DTWEXBGS, DGS10 (read with na_values=".")
-- yfinance: SMH, SOXX (raw and adjusted closes, dividends, splits)
+- yfinance: SMH, SOXX, CPER (raw and adjusted closes, dividends, splits)
 - AKShare/Sina: CSI 300 (sh000300)
 
-Each function returns (path, source_url) pairs for MANIFEST.md.
+Each function returns (path, source_url) pairs for the files it fetched. Files already
+saved today are skipped, so an interrupted download can be resumed. download_all logs
+its files in MANIFEST.md.
 """
 import datetime as dt
 import json
@@ -17,10 +19,11 @@ from urllib.parse import urljoin
 
 import requests
 
+from copper_ai.manifest import log_manifest
 from copper_ai.paths import DATA_RAW, START_DOWNLOAD
 
 FRED_SERIES = ["SP500", "NASDAQSOX", "DTWEXBGS", "DGS10"]
-ETFS = ["SMH", "SOXX"]
+ETFS = ["SMH", "SOXX", "CPER"]
 SHFE_INDEX = "https://www.shfe.com.cn/reports/tradedata/datadownload/download.json"
 SHFE_DAILY = "https://www.shfe.com.cn/data/tradedata/future/dailydata/kx{:%Y%m%d}.dat"
 
@@ -43,6 +46,11 @@ def _get(url: str, tries: int = 4, missing_ok: bool = False) -> bytes | None:
             time.sleep(2 ** (i + 1))
 
 
+def _have(name: str) -> bool:
+    """True if today's copy is already saved, so an interrupted download can resume."""
+    return (DATA_RAW / name).exists()
+
+
 def _save(name: str, content: bytes) -> Path:
     path = DATA_RAW / name
     with open(path, "xb") as f:  # "x": refuse to overwrite raw data
@@ -52,6 +60,8 @@ def _save(name: str, content: bytes) -> Path:
 
 def download_fred(series: str) -> list[tuple[Path, str]]:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}&cosd={START_DOWNLOAD}"
+    if _have(f"fred_{series}_{_today()}.csv"):
+        return []
     body = _get(url)
     if not body.startswith(b"observation_date"):
         raise ValueError(f"{series}: response is not a FRED CSV")
@@ -63,6 +73,8 @@ def download_etfs(tickers: list[str]) -> list[tuple[Path, str]]:
 
     out = []
     for t in tickers:
+        if _have(f"yahoo_{t}_{_today()}.csv"):
+            continue
         df = yf.Ticker(t).history(start=START_DOWNLOAD, interval="1d", auto_adjust=False, actions=True)
         if df.empty:
             raise ValueError(f"{t}: empty response")
@@ -74,6 +86,8 @@ def download_etfs(tickers: list[str]) -> list[tuple[Path, str]]:
 def download_csi300() -> list[tuple[Path, str]]:
     import akshare as ak
 
+    if _have(f"sina_sh000300_{_today()}.csv"):
+        return []
     df = ak.index_zh_daily_sina(symbol="sh000300")  # full history, unfiltered
     if df.empty:
         raise ValueError("CSI 300: empty response")
@@ -90,6 +104,8 @@ def download_shfe_years(first: int = 2017) -> list[tuple[Path, str]]:
         url = urljoin(SHFE_INDEX, item["url"])
         if not url.startswith("https://www.shfe.com.cn/"):
             raise ValueError(f"unexpected host: {url}")
+        if _have(f"shfe_futures_{item['year']}_{_today()}.zip"):
+            continue
         body = _get(url)
         if not body.startswith(b"PK"):
             raise ValueError(f"{url}: not a zip")
@@ -105,6 +121,8 @@ def download_shfe_daily(start: dt.date, end: dt.date) -> list[tuple[Path, str]]:
         day = start + dt.timedelta(n)
         if day.weekday() >= 5:
             continue
+        if _have(f"shfe_daily_{day:%Y%m%d}_{_today()}.json"):
+            continue
         url = SHFE_DAILY.format(day)
         body = _get(url, missing_ok=True)
         time.sleep(0.5)
@@ -117,7 +135,7 @@ def download_shfe_daily(start: dt.date, end: dt.date) -> list[tuple[Path, str]]:
 
 
 def download_all() -> list[tuple[Path, str]]:
-    """Fetch every series. Fails if today's files already exist (raw data is never replaced)."""
+    """Fetch every series and log new files in MANIFEST.md. Raw data is never replaced."""
     out = []
     for s in FRED_SERIES:
         out += download_fred(s)
@@ -126,4 +144,5 @@ def download_all() -> list[tuple[Path, str]]:
     # clean.load_shfe drops the overlap. Stop at yesterday: today's file may be incomplete.
     today = dt.date.today()
     out += download_shfe_daily(today - dt.timedelta(45), today - dt.timedelta(1))
+    log_manifest(out)
     return out

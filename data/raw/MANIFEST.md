@@ -9,6 +9,7 @@ Filename pattern: `<source>_<series>_<YYYY-MM-DD download date>.<ext>`
 | `fred_DTWEXBGS_2026-12-22.csv` | https://fred.stlouisfed.org/graph/fredgraph.csv?id=DTWEXBGS&cosd=2017-12-01 | 2026-12-22 | Claude | 2361 | 2017-12-01 | 2026-12-18 | 0 | 104 blank |
 | `fred_NASDAQSOX_2026-12-22.csv` | https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQSOX&cosd=2017-12-01 | 2026-12-22 | Claude | 2361 | 2017-12-01 | 2026-12-18 | 0 | 87 blank |
 | `fred_SP500_2026-12-22.csv` | https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd=2017-12-01 | 2026-12-22 | Claude | 2361 | 2017-12-01 | 2026-12-18 | 0 | 87 blank |
+| `yahoo_CPER_2026-12-22.csv` | https://finance.yahoo.com/quote/CPER/history/ | 2026-12-22 | Claude | 2275 | 2017-12-01 | 2026-12-21 | 0 | Raw and dividend-adjusted closes. Splits: none. Close blank on 2026-12-21 |
 | `yahoo_SMH_2026-12-22.csv` | https://finance.yahoo.com/quote/SMH/history/ | 2026-12-22 | Claude | 2275 | 2017-12-01 | 2026-12-21 | 0 | Raw and dividend-adjusted closes. Splits: 2023-05-05 2:1 |
 | `yahoo_SOXX_2026-12-22.csv` | https://finance.yahoo.com/quote/SOXX/history/ | 2026-12-22 | Claude | 2275 | 2017-12-01 | 2026-12-21 | 0 | Raw and dividend-adjusted closes. Splits: 2024-03-07 3:1, 2026-11-05 3:1 |
 | `sina_sh000300_2026-12-22.csv` | AKShare 1.20.88 `index_zh_daily_sina('sh000300')` | 2026-12-22 | Claude | 6056 | 2002-01-04 | 2026-12-21 | 0 | Full history |

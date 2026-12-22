@@ -1,0 +1,31 @@
+name,value,unit,description
+r2_full,0.016038710696702152,fraction,R-squared of the main regression
+r2_without_semi,0.011364020449107226,fraction,"R-squared without semi_ret and semi_x_post, same rows"
+r2_increment_semi,0.004674690247594926,fraction,R-squared added by the two semiconductor terms
+post_sensitivity_cu_minus_zn_estimate,-0.032777206276526444,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper minus zinc: beta + gamma"
+post_sensitivity_cu_minus_zn_se,0.018666025976702603,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper minus zinc: HAC standard error of beta + gamma"
+post_sensitivity_cu_minus_zn_lower,-0.06936194492535264,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper minus zinc: 95% HAC interval, lower"
+post_sensitivity_cu_minus_zn_upper,0.003807532372299742,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper minus zinc: 95% HAC interval, upper"
+post_sensitivity_cu_alone_estimate,0.010004225032330599,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper alone: beta + gamma"
+post_sensitivity_cu_alone_se,0.02638722991297625,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper alone: HAC standard error of beta + gamma"
+post_sensitivity_cu_alone_lower,-0.04171379524888083,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper alone: 95% HAC interval, lower"
+post_sensitivity_cu_alone_upper,0.061722245313542035,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, copper alone: 95% HAC interval, upper"
+post_sensitivity_zn_alone_estimate,0.042781431308857074,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, zinc alone (exploratory): beta + gamma"
+post_sensitivity_zn_alone_se,0.01985142123084164,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, zinc alone (exploratory): HAC standard error of beta + gamma"
+post_sensitivity_zn_alone_lower,0.003873360654473669,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, zinc alone (exploratory): 95% HAC interval, lower"
+post_sensitivity_zn_alone_upper,0.08168950196324049,pp per 1% semiconductor return,"Post-period semiconductor sensitivity, zinc alone (exploratory): 95% HAC interval, upper"
+corr_semi_spx_pre,0.8512459699863559,correlation,"Semiconductor and S&P 500 log returns, panel rows with post = 0"
+corr_semi_spx_post,0.7961538077453902,correlation,"Semiconductor and S&P 500 log returns, panel rows with post = 1"
+rolling_peak,0.23608417233073664,pp per 1% semiconductor return,Largest rolling 252-observation sensitivity of copper minus zinc
+rolling_peak_date,2022-09-16,date,SHFE date ending the window with the largest rolling sensitivity
+sd_cu_daily,1.0926604254463523,percent,"Sample SD of cu_ret in shfe_daily_returns.csv: one-session SHFE copper log returns before alignment, 2018-01-02 to 2026-12-21, 2176 sessions"
+sd_cu_panel,1.1144190243071395,percent,"Sample SD of cu_ret in panel.csv: aligned copper log returns, including two-day intervals, 2069 rows"
+n_obs,2069,count,Observations in the main regression
+n_pre,1128,count,Observations with post = 0
+n_post,941,count,Observations with post = 1
+n_excluded,18,count,Intervals excluded because a value is missing
+n_excluded_usd_only,18,count,Excluded intervals where the dollar index is the only missing value
+n_trailing,0,count,"SHFE dates after the last common observation, not in the panel"
+n_two_day,86,count,Observations spanning two SHFE sessions
+n_over_two_day,0,count,Observations spanning more than two SHFE sessions
+detectable_change_80pct_power,0.09678779835908062,pp per 1% semiconductor return,"2.8 x HAC standard error of gamma: approximate change detectable with 80% power, two-sided 5% test"

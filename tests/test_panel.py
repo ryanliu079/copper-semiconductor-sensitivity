@@ -29,6 +29,7 @@ def raw(tmp_path, monkeypatch):
         {"contract": f"{p}1803", "date": d, "close": base + i, "settle": 9.0, "volume": 1, "open_interest": 5}
         for p, base in [("cu", 500.0), ("zn", 300.0), ("al", 200.0), ("au", 100.0)] for i, d in enumerate(CN)])
     monkeypatch.setattr(pn, "DATA_RAW", tmp_path)
+    monkeypatch.setattr(pn.clean, "vintage", lambda raw: "2018-01-11")
     monkeypatch.setattr(pn, "DATA_PROCESSED", tmp_path)
     monkeypatch.setattr(pn, "load_contracts", lambda: contracts)
     return tmp_path
@@ -69,3 +70,22 @@ def test_bond_holidays_are_allowed(raw):
     us = pd.DataFrame(1.0, index=pd.bdate_range("2018-10-01", "2018-11-30"), columns=["spx", "semi", "smh", "usd", "ust10"])
     us.loc[["2018-10-08", "2018-11-12"], ["usd", "ust10"]] = np.nan
     pn.check_us_levels(us)
+
+
+@pytest.mark.parametrize("day, allowed", [
+    ("2025-11-11", True),   # Tuesday
+    ("2018-11-12", True),   # Monday after a Sunday 11th
+    ("2026-11-12", False),  # Thursday
+    ("2026-11-10", False),  # Tuesday
+    ("2023-11-10", False),  # Friday before a Saturday 11th: the bond market was open
+    ("2024-10-14", True),   # Columbus Day
+    ("2024-10-15", False),
+])
+def test_only_real_bond_holidays_pass(day, allowed):
+    us = pd.DataFrame(1.0, index=pd.bdate_range(day, periods=1), columns=["spx", "semi", "smh", "usd", "ust10"])
+    us.loc[day, ["usd", "ust10"]] = np.nan
+    if allowed:
+        pn.check_us_levels(us)
+    else:
+        with pytest.raises(ValueError):
+            pn.check_us_levels(us)

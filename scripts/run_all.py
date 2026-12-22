@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from copper_ai import download, effect_size, model, panel, plots  # noqa: E402
+from copper_ai import download, effect_size, model, panel, plots, report_stats  # noqa: E402
 from copper_ai.paths import DATA_PROCESSED, TABLES  # noqa: E402
 
 import pandas as pd  # noqa: E402
@@ -29,14 +29,17 @@ def main() -> None:
     plots.plot_copper_gold_correlation(daily["cu_ret"], daily["au_ret"])
     effect_size.write_effect_size_table()
 
-    main_table = model.summarise(model.main_regression(data))
+    main_fit = model.main_regression(data)
+    main_table = model.summarise(main_fit)
     main_table.to_csv(TABLES / "main_regression.csv")
     checks = model.robustness(data)
     checks.to_csv(TABLES / "robustness.csv")
-    plots.plot_rolling_sensitivity(model.rolling_sensitivity(data))
+    rolling = model.rolling_sensitivity(data)
+    plots.plot_rolling_sensitivity(rolling)
 
     # Exploratory, not pre-specified: the same regression with zinc alone on the left.
-    zinc = model.summarise(model.main_regression(data.assign(cu_ret=data["zn_ret"]), base=None))
+    zinc_fit = model.main_regression(data.assign(cu_ret=data["zn_ret"]), base=None)
+    zinc = model.summarise(zinc_fit)
     zinc.to_csv(TABLES / "exploratory_zinc_alone.csv")
     gammas = pd.concat([
         main_table.loc[[model.KEY_TERM]].rename(index={model.KEY_TERM: "main"}, columns={"coef": "estimate"}),
@@ -49,6 +52,14 @@ def main() -> None:
     placebos = checks.loc[[f"placebo_{d}" for d in model.PLACEBO_DATES], "estimate"]
     outcome = model.verdict(key["coef"], key["lower"], key["upper"], placebos)
     (TABLES / "verdict.json").write_text(json.dumps(outcome, indent=2) + "\n")
+
+    # Descriptive numbers and event returns quoted in reports/.
+    excluded = pd.read_csv(DATA_PROCESSED / "excluded_intervals.csv", index_col="date", parse_dates=True)
+    copper_fit = model.main_regression(data, base=None)
+    stats = report_stats.report_stats(main_fit, copper_fit, zinc_fit, data, excluded, daily, rolling)
+    stats.to_csv(TABLES / "report_stats.csv")
+    cases = report_stats.case_study_returns(daily, panel.load_us_levels()["semi"])
+    cases.to_csv(TABLES / "case_study_returns.csv", index=False)
     print(main_table.to_string(), checks.to_string(), outcome, sep="\n\n")
 
 
