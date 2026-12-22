@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Codex · Independent review fixes on codex/review-fixes
+Done: Corrected the holiday check, logged each raw download and isolated new batches in dated folders. Rebuilt the report with generated log returns, HAC slope intervals and descriptive statistics. Corrected the DeepSeek date and thesis interpretation. Frozen regression unchanged.
+Files changed: src/copper_ai/{panel,clean,download,snapshot,report}.py, scripts/run_all.py, tests/test_{snapshot,report}.py, outputs/tables, reports/{report.tex,report.pdf,case_studies.md}, docs/HANDOFF.md.
+Checks run: Rebuilt from original raw files. 113 tests passed. python scripts/run_all.py --report compiled two pages without overflow using pdflatex. Existing outputs unchanged. Compared Claude's parallel working files during development. All 27 matching event log returns and nine post-period estimates and confidence bounds agree. No live download. Refresh interruption tested with fixtures.
+Open questions / for review: The report is dated to the original sample. Review its narrative before updating the sample. Effect-size ranges remain illustrative. No standalone verification of the parallel CPER analysis.
+Next: Reconcile with claude/review-fixes before merging. Keep one implementation of the calculation and data selection logic. Claude's workbook reader takes an additional products argument, which clean.read_year must pass on integration. Claude's event table includes additional US windows. Retain the generated LaTeX values for the report.
+
 ## 2026-12-22 · Codex · Independent audit of Claude's work at 90a5d9d
 Done: Compared GitHub main with the single clean worktree and checked the frozen spec and Notion results. The pre-specified verdict holds.
 Files changed: docs/HANDOFF.md only. No edits to the analysis, specification, report or Notion.
