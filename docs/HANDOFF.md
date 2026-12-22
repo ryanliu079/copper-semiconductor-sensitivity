@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Claude · Two-page report and Notion log
+Done: Wrote the two-page report with three charts, added the comparison chart and the exploratory zinc-alone table to the pipeline, closed five of six case study gaps, and logged the results on the Notion project page.
+Files changed: `reports/report.tex`, `reports/report.pdf`, `reports/case_studies.md`, `src/copper_ai/plots.py`, `scripts/run_all.py`, `tests/test_plots.py`, `outputs/`.
+Checks run: `pytest` 105 passed. Full rerun from `data/raw/` without the contract cache gave identical outputs. Main figures in the report checked against the result tables.
+Open questions / for review: Ryan to read the report and agree the effect-size ranges (labelled illustrative in the report). Exact minute of Alphabet's February 2025 release not found; it does not affect the date mapping. No Codex review.
+Next: optional broader metals benchmark in place of zinc, only if Ryan asks.
+
 ## 2026-12-22 · Claude · Build pipeline, review, main regression
 Done: Same-contract returns, calendar alignment, panel, regression and robustness code, two charts, effect-size table, sourced case studies. After the review passed, ran the frozen specification with Ryan's approval (D-013).
 Result: γ = −0.100, 95% CI [−0.168, −0.032], N = 2,069, 2018-01-02 to 2026-12-21, 7 lags. The SPEC rule gives "challenges a meaningful rise".
