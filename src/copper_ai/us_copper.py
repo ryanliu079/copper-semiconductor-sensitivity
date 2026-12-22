@@ -32,6 +32,8 @@ def data_checks(cper: pd.DataFrame, sessions: pd.DatetimeIndex) -> dict:
         "duplicates": int(cper.index.duplicated().sum()),
         "missing_closes": int(inside["Adj Close"].isna().sum()),
         "splits": int((inside["Stock Splits"] != 0).sum()),
+        **{f"median_volume_{year}": float(group.Volume.median())
+           for year, group in inside.groupby(inside.index.year) if year in (2018, 2026)},
         "zero_volume_days": int((inside["Volume"] == 0).sum()),
         "zero_volume_share": (inside["Volume"] == 0).mean(),
         "zero_return_days": int((ret == 0).sum()),
