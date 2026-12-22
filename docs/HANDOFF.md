@@ -9,6 +9,18 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-22 · Codex · Independent audit of Claude's work at 90a5d9d
+Done: Compared GitHub main with the single clean worktree and checked the frozen spec and Notion results. The pre-specified verdict holds.
+Files changed: docs/HANDOFF.md only. No edits to the analysis, specification, report or Notion.
+Checks run: 105 tests passed. A fresh git archive plus the 32 local raw files reproduced data/processed and outputs byte for byte without the cache. No live download. A separate Codex reviewer reproduced the main and all nine robustness estimates and SEs using NumPy and Bartlett HAC. Exploratory leave-one-year-out estimates ranged from −0.116 to −0.081, with all nine 95% intervals below zero.
+Independent panel review: A Codex reviewer reconstructed the data from raw files and rules before reading the implementation. All 2,420 SHFE dates across four metals and all 2,069 × 13 panel values matched to floating-point precision.
+Exploratory interpretation: Using the same sample and regressors, pre → post semiconductor slopes were −0.001 → +0.010 for copper and −0.068 → +0.043 for zinc. These are point estimates. The change in the spread does not establish a negative post slope.
+Open questions / for review:
+- report.tex lines 32, 57 and 86. The 1.6% R² belongs to the entire spread model. Exploratory R² without the two semiconductor terms was 1.136% versus 1.604% with them. The post slope's HAC interval includes zero [−0.0694, +0.0038]. Describe a change in conditional association and avoid causal claims about AI.
+- report.tex lines 60–77. [Linköping Table 8B](https://www.diva-portal.org/smash/get/diva2:2085662/FULLTEXT01.pdf#page=49) reports 3.53% of ten-trading-day forecast-error variance attributed to AI portfolio shocks. An illustrative annual demand shock cannot establish daily detectability. Use the same return convention across assets. Matched SOX log returns were −10.92% for SHFE 16–20 Nov 2026 and −11.36% for 23 Nov. [DeepSeek V3](https://api-docs.deepseek.com/news/news1226/) launched 26 Dec 2024 (case_studies.md line 9).
+- report.tex line 88. run_all.py does not generate the event summaries, R², descriptive correlations or report text. --download ignores the returned manifest records and independently picks the latest files per series on rebuild. A partial refresh can mix vintages. In panel.py lines 41–45 a simulated joint USD/yield gap on 12 Nov 2026 was incorrectly accepted as a holiday. No observed impact on this vintage.
+Next: Correct the report and generate its descriptive numbers from the pipeline. Add refresh and raw reader tests. Keep the frozen model.
+
 ## 2026-12-22 · Claude · Two-page report and Notion log
 Done: Wrote the two-page report with three charts, added the comparison chart and the exploratory zinc-alone table to the pipeline, closed five of six case study gaps, and logged the results on the Notion project page.
 Files changed: `reports/report.tex`, `reports/report.pdf`, `reports/case_studies.md`, `src/copper_ai/plots.py`, `scripts/run_all.py`, `tests/test_plots.py`, `outputs/`.
