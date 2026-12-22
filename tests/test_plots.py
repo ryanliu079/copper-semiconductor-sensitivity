@@ -118,3 +118,13 @@ def test_sensitivity_chart_rejects_bad_input(sensitivity, tmp_path):
     swapped = sensitivity.rename(columns={"lower": "upper", "upper": "lower"})
     with pytest.raises(ValueError, match="between"):
         plots.plot_rolling_sensitivity(swapped, out_dir=tmp_path)
+
+
+def test_gamma_comparison_writes_files(tmp_path):
+    from copper_ai.plots import GAMMA_LABELS, plot_gamma_comparison
+
+    df = pd.DataFrame({"estimate": 0.0, "lower": -0.1, "upper": 0.1}, index=list(GAMMA_LABELS))
+    png = plot_gamma_comparison(df, 0.05, out_dir=tmp_path)
+    assert png.exists() and png.with_suffix(".pdf").exists()
+    with pytest.raises(KeyError):
+        plot_gamma_comparison(df.drop(index="main"), 0.05, out_dir=tmp_path)

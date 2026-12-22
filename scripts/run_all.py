@@ -35,6 +35,16 @@ def main() -> None:
     checks.to_csv(TABLES / "robustness.csv")
     plots.plot_rolling_sensitivity(model.rolling_sensitivity(data))
 
+    # Exploratory, not pre-specified: the same regression with zinc alone on the left.
+    zinc = model.summarise(model.main_regression(data.assign(cu_ret=data["zn_ret"]), base=None))
+    zinc.to_csv(TABLES / "exploratory_zinc_alone.csv")
+    gammas = pd.concat([
+        main_table.loc[[model.KEY_TERM]].rename(index={model.KEY_TERM: "main"}, columns={"coef": "estimate"}),
+        checks,
+        zinc.loc[[model.KEY_TERM]].rename(index={model.KEY_TERM: "zinc_alone"}, columns={"coef": "estimate"}),
+    ])
+    plots.plot_gamma_comparison(gammas, threshold=model.MEANINGFUL)
+
     key = main_table.loc[model.KEY_TERM]
     placebos = checks.loc[[f"placebo_{d}" for d in model.PLACEBO_DATES], "estimate"]
     outcome = model.verdict(key["coef"], key["lower"], key["upper"], placebos)
