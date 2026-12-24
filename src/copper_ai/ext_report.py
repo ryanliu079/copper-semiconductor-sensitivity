@@ -10,6 +10,10 @@ from copper_ai.paths import ROOT, TABLES
 
 DEP = {"cu": "cu", "cu - basket4": "b4", "cu - zn": "zn", "cu - al": "al", "cu - basket5": "b5", "zn": "zinc",
        "zn - basket4": "zincb4", "basket4": "basket"}
+X7 = {"zn_ret": "zn", "yuan": "fx", "zn_usd": "znusd", "lme_zn": "lzn", "zn_prem": "znprem", "cu_ret": "cu",
+      "cu_usd": "cuusd", "lme_cu": "lcu", "cu_prem": "cuprem", "al_ret": "al", "al_usd": "alusd", "lme_al": "lal",
+      "al_prem": "alprem", "cu - zn": "cuzn", "lme_cu - lme_zn": "lcuzn"}
+X7_MODEL = {"as planned": "", "yuan added": ".fx", "gas and oil added": ".energy"}
 LABEL = {"cu": "Copper", "cu - basket4": "Copper $-$ four metals", "zn": "Zinc"}
 
 
@@ -104,6 +108,21 @@ def values(tables: Path = TABLES) -> dict[str, str]:
         out[f"x6.{lags}.min"], out[f"x6.{lags}.max"] = f"{g.p.min():.2f}", f"{g.p.max():.2f}"
     for _, r in read("x3_april").iterrows():
         out[f"april.{r.check}"] = f"{r.mean_correlation:.2f}"
+    for _, r in read("x7_parts").iterrows():
+        put(f"x7.{X7[r.dependent]}.{r['sample']}.{r.quantity.split()[0]}{X7_MODEL[r.model]}", r)
+    yr = read("x7_yearly")
+    for _, r in yr.iterrows():
+        out[f"x7y.{X7[r.dependent]}.{r.year}"] = _num(r.estimate)
+    for dep, g in yr.groupby("dependent"):
+        for half, h in (("pre", g[g.year <= 2022]), ("post", g[g.year >= 2023])):
+            out[f"x7y.{X7[dep]}.{half}.min"], out[f"x7y.{X7[dep]}.{half}.max"] = _num(h.estimate.min()), _num(h.estimate.max())
+    for _, r in read("x7_passthrough").iterrows():
+        put(f"x7pt.{r.metal}", r, digits=2)
+    for _, r in read("x7_placebos").iterrows():
+        put(f"x7pl.{X7[r.dependent]}.{r.cutoff[:7]}", r)
+    for _, r in read("x7_regimes").iterrows():
+        put(f"x7rg.{r.period}.{'infl' if r.regime != 'other' else 'other'}.{X7[r.dependent]}", r)
+    out["x7.n"] = f"{int(read('x7_parts').n.max()):,}"
     p = read("primary_all")
     for _, r in p[p.test == "N1 gamma_NDX"].iterrows():
         put(f"n1.{DEP[r.dependent]}", r)
@@ -188,7 +207,30 @@ def check_narrative(tables: Path = TABLES) -> None:
     fac = read("f5_factors").query("model == 'replaces semi'").set_index(["test", "dependent"])
     week = read("x5_one_week").query("dependent == 'cu - basket4' and check != 'all weeks'").iloc[0]
     nxt = read("f3_lags").query("dependent == 'cu' and freq == 'daily' and quantity == 'lead 1 post slope'").iloc[0]
+    x7 = read("x7_parts").set_index(["sample", "model", "quantity", "dependent"])
+    g7 = lambda dep, sample="full", model="as planned", q="gamma": x7.loc[(sample, model, q, dep)]
+    yr7 = read("x7_yearly").query("dependent == 'lme_zn'")
+    rg7 = read("x7_regimes").set_index(["period", "regime", "dependent"])
+    pl7 = read("x7_placebos").set_index(["cutoff", "dependent"])
+    crises = [k for k in x7.index.get_level_values("sample").unique() if k != "full"]
     claims = {
+        "X7 zinc rise holds in dollars": g7("zn_usd").lower > 0,
+        "X7 yuan change small and positive": 0 < g7("yuan").lower and g7("yuan").estimate < 0.03,
+        "X7 gaps barely follow the yuan": (read("x7_passthrough").upper < 0.5).all(),
+        "X7 zinc rise unclear without the crisis, every window": all(g7("zn_ret", k).lower < 0 < g7("zn_ret", k).upper for k in crises),
+        "X7 post slope barely moves without the crisis": abs(g7("zn_ret", "crisis", q="post slope").estimate
+                                                             - g7("zn_ret", q="post slope").estimate) < 0.01,
+        "X7 premium change vanishes without the crisis": abs(g7("zn_prem", "crisis").estimate) < 0.01,
+        "X7 London zinc negative each year before, positive after": (yr7[yr7.year <= 2022].estimate < 0).all()
+                                                                     and (yr7[yr7.year >= 2023].estimate > 0).all(),
+        "X7 energy prices leave zinc unchanged": abs(g7("zn_ret", model="gas and oil added").estimate - g7("zn_ret").estimate) < 0.01,
+        "X7 negative pre slope on ordinary days": rg7.loc[("pre", "other", "zn_ret"), "upper"] < 0
+                                                   and rg7.loc[("pre", "stocks and bonds falling together", "zn_ret"), "lower"] < 0
+                                                   < rg7.loc[("pre", "stocks and bonds falling together", "zn_ret"), "upper"],
+        "X7 June 2021 false break falls": pl7.loc[("2021-06-01", "zn_ret"), "upper"] < 0,
+        "X7 copper minus zinc still negative without the crisis": g7("cu - zn", "crisis").estimate < -0.05
+                                                                  and g7("lme_cu - lme_zn", "crisis").upper < 0,
+        "X7 London copper fall unclear": g7("lme_cu", "crisis").lower < 0 < g7("lme_cu", "crisis").upper,
         "verdict": verdict["verdict"] == "left open",
         "F1 positive, none survives Holm": (f["F1"].estimate > 0).all() and (f["F1"].p_holm > 0.05).all(),
         "F2 all include zero": ((f["F2"].lower < 0) & (f["F2"].upper > 0)).all(),

@@ -146,3 +146,9 @@ Decision: X1 to X3 were added on seeing the first results and X4 to X6 at the me
 Status: DECIDED 2026-12-24 · Claude, on Codex's review · Ryan approved: yes (asked for the fix)
 Decision: For daily rows the lead is the return over the single US session after the mapped one. For weekly rows it is the next week.
 Reason: The spec asks about a US session that has not happened yet. The next retained row differed from it in 77 of 2,063 cases, after holidays and exclusions. This changes a secondary and an exploratory check only.
+
+## D-020 · Exploratory zinc decomposition (X7)
+Status: DECIDED 2026-12-24 · Claude · Ryan approved: yes (asked for the yuan test and the section)
+Decision: Split Shanghai zinc's daily return into the yuan (FRED DEXCHUS), London three-month zinc and a residual Shanghai premium, using the same regression for each part. Report the change with and without the 2021-22 energy crisis: main window 2021-09-01 to 2022-12-31, plus variants ending 2022-11-29 and covering 2021-10-01 to 2022-09-30. Store DEXCHUS in `data/raw/extension_fx/<date>/`.
+Alternatives: Add the yuan to the 24 December snapshot (rejected, because Codex had checked that snapshot file by file). Choose the crisis window from zinc's own moves (rejected, because it would select on the outcome). Use LME cash prices (three-month is closer to SHFE's traded contracts).
+Reason: Ryan asked why zinc's sensitivity rose. The window and the decomposition were chosen after seeing results, so everything here is exploratory and labelled that way in the report.

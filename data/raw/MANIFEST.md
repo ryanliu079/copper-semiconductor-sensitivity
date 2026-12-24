@@ -99,3 +99,4 @@ Filename pattern: `<source>_<series>_<YYYY-MM-DD download date>.<ext>`
 | `extension/2026-12-24/westmetall_al_2024_2026-12-24.html` | https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2024 | 2026-12-24 | Claude | 254 | 2024-01-02 | 2024-12-31 | 0 | cash, 3-month and stock |
 | `extension/2026-12-24/westmetall_al_2025_2026-12-24.html` | https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2025 | 2026-12-24 | Claude | 253 | 2025-01-02 | 2025-12-31 | 0 | cash, 3-month and stock |
 | `extension/2026-12-24/westmetall_al_2026_2026-12-24.html` | https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash&year=2026 | 2026-12-24 | Claude | 249 | 2026-01-02 | 2026-12-23 | 0 | cash, 3-month and stock |
+| `extension_fx/2026-12-24/fred_DEXCHUS_2026-12-24.csv` | https://fred.stlouisfed.org/graph/fredgraph.csv?id=DEXCHUS&cosd=1990-01-01 | 2026-12-24 | Claude | 9644 | 1990-01-02 | 2026-12-18 | 0 | 429 blank |

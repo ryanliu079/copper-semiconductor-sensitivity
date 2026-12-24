@@ -136,6 +136,37 @@ def post(p: pd.DataFrame, cutoff: str = POST_DATE) -> pd.Series:
     return pd.Series((first >= pd.Timestamp(cutoff)).astype(float), index=p.index, name="post")
 
 
+@functools.cache
+def yuan_fixings() -> pd.Series:
+    """Yuan per US dollar at noon New York time (FRED DEXCHUS), by US date."""
+    path = next(ed.latest_fx().glob("fred_DEXCHUS_????-??-??.csv"))
+    return pd.read_csv(path, na_values=".", index_col=0, parse_dates=True).iloc[:, 0].dropna().rename("usdcny")
+
+
+def yuan(p: pd.DataFrame, fixings: pd.Series | None = None) -> pd.Series:
+    """Log change in yuan per dollar over each row's window (+ means a weaker yuan).
+
+    Noon in New York is midnight or 1 am in Beijing, so the last fixing before a Shanghai date
+    falls inside that date's window, with the same US session as the other US series.
+    """
+    fx = yuan_fixings() if fixings is None else fixings.dropna()
+    end = last_before(fx, pd.DatetimeIndex(p.index), same_day=False)
+    begin = last_before(fx, pd.DatetimeIndex(p["start"]), same_day=False)
+    return pd.Series(np.log(end / begin), index=p.index, name="yuan")
+
+
+def lme_window(p: pd.DataFrame, metal: str, prices: pd.Series | None = None) -> pd.Series:
+    """LME three-month log change from the fix on each row's start date to the fix on its own date.
+
+    The fix is about five hours after the Shanghai close, so each window covers the same US
+    sessions as the row. Blank if either date has no fix (a London holiday).
+    """
+    px = lme(metal)["three_month"] if prices is None else prices
+    end = px.reindex(pd.DatetimeIndex(p.index)).to_numpy(float)
+    begin = px.reindex(pd.DatetimeIndex(p["start"])).to_numpy(float)
+    return pd.Series(np.log(end / begin), index=p.index, name=f"lme_{metal}")
+
+
 def next_session(mapped: pd.Series, us: pd.DataFrame) -> pd.DataFrame:
     """Returns over the single US session after each row's mapped session (blank after the last one).
 

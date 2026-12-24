@@ -9,6 +9,19 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Claude · Why zinc moved: exploratory decomposition (X7)
+Done: New exploratory module `ext_zinc_parts.py`, asked for by Ryan after the results were seen. Shanghai zinc's daily return is split into the yuan, London zinc in dollars and Shanghai's own premium. The parts' changes add up exactly. Report section 7 explains the results. Findings on the 1,993 days with a London fix on both dates:
+- Zinc's change is +0.115 [0.026, 0.204]. The yuan's own change is +0.019 [0.004, 0.033], and Shanghai-London gaps barely follow the yuan (slopes 0.17, -0.02, 0.19 against 1). Zinc in dollars is still +0.097 [0.006, 0.187].
+- Dropping September 2021 to December 2022 (European smelter cuts) gives +0.044 [-0.037, 0.125], with similar results for two other windows. The pre slope moves from -0.073 to -0.001, and the post slope stays at +0.04.
+- London zinc's yearly slope is negative in 2018-22 and positive in 2023-26. A false break on 2021-06-01 gives -0.250 for Shanghai zinc.
+- Daily gas and oil prices and an inflation regime do not explain it.
+- Copper minus zinc is still -0.068 [-0.137, 0.001] without the crisis, and London copper minus zinc is -0.082 [-0.161, -0.003].
+Files changed: `src/copper_ai/ext_zinc_parts.py` (new), `ext_data.py` (`yuan_fixings`, `yuan`, `lme_window`), `ext_download.py` (`download_fx`, `latest_fx`), `ext_report.py` (X7 values and 12 wording checks), `scripts/run_extensions.py`, `tests/test_ext_zinc_parts.py` (new), `reports/supplementary_report.*` (section 7, section 6 retitled, one bullet in section 8, data and review notes), `reports/zinc_background.md` (Nyrstar 2021 and Budel 2022 sources, search summaries only), `outputs/tables/ext_x7_*.csv`, `outputs/figures/ext_zinc_parts.*`, `data/raw/MANIFEST.md`.
+Data: FRED `DEXCHUS` is in `data/raw/extension_fx/2026-12-24/` with its own COMPLETE marker, so the reviewed `extension/2026-12-24/` snapshot is untouched.
+Checks run: 233 tests passed. Full rebuild with `run_extensions.py --report`. All earlier tables and figures are unchanged, and `ext_report_values.tex` only gained lines. The PDF is now 7 pages, and I checked the new pages by eye.
+Open questions / for review: Nobody has reviewed X7. The crisis window was chosen after seeing results. The London fix is about 5 hours after the Shanghai close. Codex could cross-check the yuan alignment and the decomposition.
+Next: nothing in flight for Claude.
+
 ## 2026-12-24 · Claude · Fix the four points from Codex's cross-review
 Done:
 1. The daily lead is now the single US session after the mapped one (`ext_data.next_session`), not the next retained row. X4 gives copper +0.093 [0.020, 0.167] and copper minus basket4 +0.096 [0.036, 0.156], the same as Codex's figures. The planned lead check uses it too.

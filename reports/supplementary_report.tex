@@ -110,7 +110,7 @@ Monthly copper has a correlation of \txt{spur.cu.semi.monthly} with semiconducto
 
 \textbf{Break dates.} None of four searches over all dates finds a significant break. The most likely dates are \txt{brk.semi_ret.cu} for weekly copper on semiconductors ($p=\txt{brk.semi_ret.cu.p}$), \txt{brk.semi_ret.b4} for copper against four metals ($p=\txt{brk.semi_ret.b4.p}$) and \txt{brk.ndx_ret.cu} for daily copper on the Nasdaq-100 ($p=\txt{brk.ndx_ret.cu.p}$). The second date is close to the launch, but the evidence for any break there is weak. A search for several breaks picks none, though that method would miss modest changes. The first report's search did find a break in copper minus zinc, most likely in January 2025. The data do not single out ChatGPT.
 
-\section{Zinc: still unexplained, and a poor control}
+\section{Zinc: the planned explanations fail, and it is a poor control}
 \begin{figure}[h]\centering
 \includegraphics[width=0.70\linewidth]{ext_zinc_factors.pdf}
 \caption{Change in daily sensitivity to each index, with the S\&P 500 kept. US funds replace semiconductors in the equation. The three Chinese indices are added to it.}
@@ -136,9 +136,28 @@ To pass, a metal's own change must include zero, its slopes must be stable ($p>0
 
 Against aluminium, copper's change is \est{h.al.daily.gamma} daily, \est{h.al.weekly.gamma} weekly and \est{h.al.monthly.gamma} monthly. The first report's fall of 0.100 against zinc is therefore better explained by zinc, though the daily aluminium interval does not rule out some fall in copper's own link.
 
+\section{Why zinc moved: an unusual baseline in the energy crisis (exploratory)}
+Everything in this section was added after the results were seen, and no one has reviewed it independently. It uses the \txt{x7.n} days on which London fixed a price on both dates of the Shanghai window. On these days zinc's change is \est{x7.zn.full.gamma}.
+
+\textbf{Three parts.} Shanghai zinc's daily return equals the change in the yuan, plus London zinc in dollars, plus Shanghai's own premium over London. Each part is regressed on the same equation, so their changes add up exactly. The yuan is FRED's noon New York rate, which falls in the same Shanghai window as the US session used. London prices are fixed about five hours after the Shanghai close.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.92\linewidth]{ext_zinc_parts.pdf}
+\caption{Left: change after ChatGPT in zinc and its parts (London zinc, the yuan and the Shanghai premium add up to Shanghai zinc), with and without September 2021 to December 2022. Right: slope within each calendar year, with no break. The dashed line separates 2022 from 2023.}
+\end{figure}
+
+\textbf{The yuan explains little.} The yuan used to strengthen slightly when chip stocks beat the S\&P 500 (\est{x7.fx.full.pre}), and no longer does (\est{x7.fx.full.post}). The change, \est{x7.fx.full.gamma}, is small. Day to day, Shanghai--London gaps barely follow the yuan: their slopes on it are \val{x7pt.zn} for zinc, \val{x7pt.cu} for copper and \val{x7pt.al} for aluminium, where full pass-through would give 1. Adding the yuan as a control leaves zinc's change at \est{x7.zn.full.gamma.fx}.
+
+\textbf{Most of it is the 2021--22 energy crisis.} High power prices forced European zinc smelters to cut output. Nyrstar cut up to half its European output in October 2021 and idled its Budel smelter from September 2022 (sources in \texttt{reports/zinc\_background.md}). Removing September 2021 to December 2022, a window chosen from those news dates after the results were seen, cuts zinc's change to \est{x7.zn.crisis.gamma}. The slope before ChatGPT moves from \val{x7.zn.full.pre} to \val{x7.zn.crisis.pre}, while the slope afterwards is unchanged (\val{x7.zn.full.post} and \val{x7.zn.crisis.post}). Ending the window on 29 November 2022, or using October 2021 to September 2022, gives \val{x7.zn.crisis_pre.gamma} and \val{x7.zn.crisis_core.gamma}. How the remainder splits between London and the Shanghai premium depends on the window. London zinc's yearly slope was negative in every year from 2018 to 2022 (\val{x7y.lzn.pre.min} to \val{x7y.lzn.pre.max}) and positive in every year since (\val{x7y.lzn.post.min} to \val{x7y.lzn.post.max}). The instability came before ChatGPT: a false break on 1 June 2021 shows Shanghai zinc's slope falling by \est{x7pl.zn.2021-06}.
+
+\textbf{What it is not.} Adding daily European gas and oil prices leaves zinc's change at \est{x7.zn.full.gamma.energy}, so smelters' daily energy costs are not the channel. Nor is a general inflation regime: before ChatGPT the negative slope came from ordinary days (\est{x7rg.pre.other.zn}), not from days after stocks and bonds had been falling together (\est{x7rg.pre.infl.zn}). The crisis window explains when zinc's link was unusual, not why crisis days lined up against chip stocks.
+
+\textbf{Copper minus zinc.} The crisis does not account for all of the first report's fall. Without it, copper minus zinc is still \est{x7.cuzn.crisis.gamma}, and \est{x7.lcuzn.crisis.gamma} in London prices. London copper's own slope also fell, though not clearly (\est{x7.lcu.crisis.gamma}). Either way, copper minus zinc is a poor measure of copper's exposure to AI.
+
 \section{What this means}
 \begin{itemize}
 \item \textbf{Consistent with the data:} copper's average daily co-movement with US equities was higher after November 2022, most visibly on big market days. Zinc's was too, and the weekly change is unclear. Tariff and interest-rate news or a shift in who trades metals might produce this. I have not tested any of them.
+\item \textbf{Zinc (exploratory):} its rise is mostly a return to normal after an unusually negative link during the 2021--22 energy crisis. The yuan accounts for a small part.
 \item \textbf{Not shown:} that AI investment raised copper's price, or its sensitivity to AI-related stocks, at any horizon.
 \item \textbf{Not ruled out:} a modest rise at weekly or monthly horizons. The main estimates are positive, but they depend on the week ending, the comparison metal and the S\&P 500 control.
 \end{itemize}
@@ -153,9 +172,9 @@ Against aluminium, copper's change is \est{h.al.daily.gamma} daily, \est{h.al.we
 \end{itemize}
 
 \section{Data, code and review}
-New data: Nasdaq Composite, Nasdaq-100, monthly metal prices and oil (FRED); sector funds, long index histories and European gas (Yahoo Finance); Chinese sector indices, macro series and Shanghai stocks (via AKShare); LME prices and stocks (Westmetall). Every file is logged in \texttt{data/raw/MANIFEST.md}. The original data and results are unchanged. \texttt{python scripts/run\_extensions.py -{}-report} rebuilds everything here.
+New data: Nasdaq Composite, Nasdaq-100, monthly metal prices and oil (FRED); sector funds, long index histories and European gas (Yahoo Finance); Chinese sector indices, macro series and Shanghai stocks (via AKShare); LME prices and stocks (Westmetall); the yuan per dollar (FRED, in \texttt{data/raw/extension\_fx/} because it was added after the reviews). Every file is logged in \texttt{data/raw/MANIFEST.md}. The original data and results are unchanged. \texttt{python scripts/run\_extensions.py -{}-report} rebuilds everything here.
 
-\textbf{Review.} A separate Claude agent rebuilt the daily, weekly and monthly data and all 21 primary estimates from the written rules, without reading the code. Every value matched. A second agent checked the methods and secondary results and reran the code from raw data, with identical tables. A third checked the draft against the tables. Their points led to the next-session, Johansen and single-week checks above and to more cautious wording. AI agents wrote and reviewed this work, so shared blind spots are possible.
+\textbf{Review.} A separate Claude agent rebuilt the daily, weekly and monthly data and all 21 primary estimates from the written rules, without reading the code. Every value matched. A second agent checked the methods and secondary results and reran the code from raw data, with identical tables. A third checked the draft against the tables. Their points led to the next-session, Johansen and single-week checks above and to more cautious wording. Section 7 was added after these reviews and has not been checked independently. AI agents wrote and reviewed this work, so shared blind spots are possible.
 
 \begin{landscape}
 \section*{Appendix: all primary tests}

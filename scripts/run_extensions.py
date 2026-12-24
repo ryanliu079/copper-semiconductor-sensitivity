@@ -3,7 +3,7 @@
 Usage: python scripts/run_extensions.py [--download] [--report]
 
 Uses the original archive for the SHFE, FRED and CSI 300 series and data/raw/extension/ for
-the rest. --report also builds reports/supplementary_report.pdf (needs pdflatex).
+the rest, and data/raw/extension_fx/ for the yuan. --report also builds reports/supplementary_report.pdf (needs pdflatex).
 """
 import argparse
 import os
@@ -23,10 +23,12 @@ def main() -> None:
     args = parser.parse_args()
     if args.download:
         ext_download.download_all()
+        ext_download.download_fx()
 
-    from copper_ai import ext_breaks, ext_exploratory, ext_horizons, ext_longrun, ext_nasdaq, ext_summary, ext_zinc
+    from copper_ai import (ext_breaks, ext_exploratory, ext_horizons, ext_longrun, ext_nasdaq, ext_summary, ext_zinc,
+                           ext_zinc_parts)
 
-    for module in (ext_horizons, ext_nasdaq, ext_longrun, ext_breaks, ext_zinc, ext_exploratory):
+    for module in (ext_horizons, ext_nasdaq, ext_longrun, ext_breaks, ext_zinc, ext_exploratory, ext_zinc_parts):
         print(f"running {module.__name__}", flush=True)
         module.run()
     table, verdict = ext_summary.run()

@@ -14,6 +14,8 @@ from copper_ai.download import _get
 from copper_ai.paths import DATA_RAW
 
 RAW_EXT = DATA_RAW / "extension"
+RAW_FX = DATA_RAW / "extension_fx"  # added after the extension snapshot was reviewed, so kept apart from it
+FX = ["DEXCHUS"]  # yuan per US dollar, New York noon buying rate
 FRED = ["NASDAQCOM", "NASDAQ100", "DCOILWTICO", "DHHNGSP", "PCOPPUSDM", "PZINCUSDM", "PALUMUSDM",
         "PLEADUSDM", "PNICKUSDM", "PTINUSDM", "CPIAUCSL"]
 YAHOO = ["XLI", "PAVE", "XLB", "IYT", "RSP", "XME", "TTF=F"]
@@ -115,6 +117,27 @@ def download_all(today: str | None = None) -> Path:
             _save(folder, f"westmetall_{m}_{year}_{today}.html", url, page)
     (folder / "COMPLETE").touch()
     return folder
+
+
+def download_fx(today: str | None = None) -> Path:
+    """The yuan series for the exploratory zinc decomposition (X7), in its own dated folder."""
+    today = today or dt.date.today().isoformat()
+    folder = RAW_FX / today
+    if (folder / "COMPLETE").is_file():
+        return folder
+    folder.mkdir(parents=True, exist_ok=True)
+    for s in FX:
+        url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={s}&cosd=1990-01-01"
+        _save(folder, f"fred_{s}_{today}.csv", url, lambda: _get(url))
+    (folder / "COMPLETE").touch()
+    return folder
+
+
+def latest_fx() -> Path:
+    done = sorted(RAW_FX.glob("????-??-??/COMPLETE"))
+    if not done:
+        raise FileNotFoundError("no completed yuan download; run scripts/run_extensions.py --download")
+    return done[-1].parent
 
 
 def latest() -> Path:

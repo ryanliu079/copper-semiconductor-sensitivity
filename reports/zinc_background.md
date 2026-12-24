@@ -22,6 +22,8 @@ Nine annual values cannot support a regression, so none was run.
 
 ## Energy and European smelters
 
+- Nyrstar cut output at Budel (Netherlands) on 24 September 2021. On 13 October 2021 it said it would cut output by up to 50% at Budel, Balen (Belgium) and Auby (France) because of the surge in energy prices ([S&P Global](https://www.spglobal.com/platts/en/market-insights/latest-news/metals/101321-zinc-producer-nyrstar-cuts-output-by-up-to-50-at-three-european-smelters-on-energy-price-surge), [Argus](https://www.argusmedia.com/en/news/2263082-nyrstar-cuts-european-zn-smelter-output-on-energy-costs)). Search summaries only; pages not opened.
+- On 16 August 2022 Nyrstar said Budel would be placed on care and maintenance from 1 September 2022 ([Engineering News](https://www.engineeringnews.co.za/article/nyrstar-to-put-budel-zinc-operations-on-care-and-maintenance-on-sept-1-2022-08-16), [Kitco](https://www.kitco.com/news/article/2022-08-17/care-and-maintenance-nyrstars-smelter-netherlands)). Search summaries only; pages not opened.
 - By April 2023 Auby (France) had restarted, while Nordenham (Germany) and Portovesme (Italy) were still shut ([Reuters via Kitco](https://www.kitco.com/news/off-the-wire/2023-04-12/column-zinc-treatment-charges-jump-after-2022-smelter-bottleneck-andy)).
 - Budel (Netherlands) closed in January 2024, as Nordenham was restarting ([Reuters via Kitco](https://www.kitco.com/news/off-the-wire/2024-04-09/smelter-charges-collapse-zinc-mine-supply-falters)).
 - Budel stopped again on 30 November 2026 because of energy costs and weak market conditions ([Trading Economics](https://tradingeconomics.com/commodity/zinc/news/590371), sidebar item).
