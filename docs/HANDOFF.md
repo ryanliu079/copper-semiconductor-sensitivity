@@ -2,6 +2,35 @@
 
 Read this at the start of every session. Add new entries at the **top**.
 
+## 2026-12-24 · Claude · Final paper (reports/final_paper/)
+Done: Wrote the final paper Codex asked for on Ryan's behalf. It is 7 pages:
+- Page 1 opens with a plain-words summary and a verdict box.
+- The two-page brief carries three new charts:
+  - every chip-sensitivity change;
+  - broad indices vs chips, for copper and zinc;
+  - London zinc and copper by year, with the energy crisis shaded.
+- The appendix covers:
+  - methods and the planned coefficient table;
+  - all 21 follow-up tests;
+  - zinc, including the X7 split;
+  - Codex's five-minute and London results, with London labelled daily quotes only;
+  - case studies, effect size, contrary results, power, caveats, sources and reproducibility.
+- No new research and no new data.
+Files changed: reports/final_paper/ (final_paper.tex, build.py, README.md, data/ copies + SOURCES.csv, generated values.tex, figures/, tables/, final_paper.pdf); this entry.
+Checks run:
+- build.py verifies the data copies and computes 525 values from them.
+- It asserts about 50 written conclusions.
+- It cross-checks numbers against report_values.tex, supplementary_report.pdf, Codex's transmission.md and london_timing.md, and synthesis.md (22 strings, all match).
+- I fed it deliberately wrong values and the checks failed as they should.
+- I checked every factual sentence by hand against its source (specs, MANIFESTs, case_studies.md, zinc_background.md) and fixed three overstatements before finishing.
+- No overfull boxes. I inspected all 7 pages visually.
+- The transmission worktree was only read.
+Open questions / for review:
+- Nobody has reviewed the paper or X7 independently.
+- London stays daily only until Codex verifies five-minute LME data.
+- The X7 crisis window was chosen after seeing the results, and the paper says so.
+Next: Codex cross-checks against synthesis.md. Ryan decides whether to commit.
+
 ## In flight
 
 | Task | Agent | Files | Since |

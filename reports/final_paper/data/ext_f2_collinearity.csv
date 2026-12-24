@@ -1,0 +1,153 @@
+regime,model,measure,item,value,freq,status
+pre,,correlation,SOX and NDX,0.8912088881724427,daily,secondary
+pre,,correlation,SOX and COMP,0.897983969146875,daily,secondary
+pre,,correlation,SOX and SPX,0.851245969986355,daily,secondary
+pre,,correlation,NDX and COMP,0.9934196624348027,daily,secondary
+pre,,correlation,NDX and SPX,0.9321333052452525,daily,secondary
+pre,,correlation,COMP and SPX,0.9473478618546533,daily,secondary
+pre,SPEC,VIF,SOX,3.674808624258625,daily,secondary
+pre,SPEC,VIF,SPX,3.90991052956409,daily,secondary
+pre,SPEC,VIF,csi_ret,1.0521190036628292,daily,secondary
+pre,SPEC,VIF,usd_ret,1.166296592124827,daily,secondary
+pre,SPEC,VIF,d_ust10,1.0674848963174453,daily,secondary
+pre,SPEC,condition number,all regressors,3.9118885542147974,daily,secondary
+pre,N1,VIF,NDX,8.25692834974286,daily,secondary
+pre,N1,VIF,SPX,8.922978187596868,daily,secondary
+pre,N1,VIF,csi_ret,1.058213822523387,daily,secondary
+pre,N1,VIF,usd_ret,1.1967842217271414,daily,secondary
+pre,N1,VIF,d_ust10,1.1163544647154504,daily,secondary
+pre,N1,condition number,all regressors,6.132550537525796,daily,secondary
+pre,N2,VIF,SOX,5.002255923548385,daily,secondary
+pre,N2,VIF,NDX,11.239569994246576,daily,secondary
+pre,N2,VIF,SPX,8.978953254416433,daily,secondary
+pre,N2,VIF,csi_ret,1.0599800045247136,daily,secondary
+pre,N2,VIF,usd_ret,1.203624443688878,daily,secondary
+pre,N2,VIF,d_ust10,1.1237642732550324,daily,secondary
+pre,N2,condition number,all regressors,7.504967276386236,daily,secondary
+pre,N1 Composite,VIF,COMP,10.443465150236063,daily,secondary
+pre,N1 Composite,VIF,SPX,11.032820789135299,daily,secondary
+pre,N1 Composite,VIF,csi_ret,1.063057528665365,daily,secondary
+pre,N1 Composite,VIF,usd_ret,1.181527518842971,daily,secondary
+pre,N1 Composite,VIF,d_ust10,1.1096991493157538,daily,secondary
+pre,N1 Composite,condition number,all regressors,6.9101003123043805,daily,secondary
+pre,N2 Composite,VIF,SOX,5.213324023623989,daily,secondary
+pre,N2 Composite,VIF,COMP,14.815783167100209,daily,secondary
+pre,N2 Composite,VIF,SPX,11.039659682385,daily,secondary
+pre,N2 Composite,VIF,csi_ret,1.0637973477436482,daily,secondary
+pre,N2 Composite,VIF,usd_ret,1.1848316093560363,daily,secondary
+pre,N2 Composite,VIF,d_ust10,1.1170104014253872,daily,secondary
+pre,N2 Composite,condition number,all regressors,8.645475246733696,daily,secondary
+post,,correlation,SOX and NDX,0.8901631148530116,daily,secondary
+post,,correlation,SOX and COMP,0.8532033765308261,daily,secondary
+post,,correlation,SOX and SPX,0.7961538077453899,daily,secondary
+post,,correlation,NDX and COMP,0.9891190115507854,daily,secondary
+post,,correlation,NDX and SPX,0.947423372669079,daily,secondary
+post,,correlation,COMP and SPX,0.964518047384558,daily,secondary
+post,SPEC,VIF,SOX,2.7721301006782246,daily,secondary
+post,SPEC,VIF,SPX,2.7692838203082464,daily,secondary
+post,SPEC,VIF,csi_ret,1.0575745791201434,daily,secondary
+post,SPEC,VIF,usd_ret,1.1703977922400786,daily,secondary
+post,SPEC,VIF,d_ust10,1.1325782728408453,daily,secondary
+post,SPEC,condition number,all regressors,3.1291642277023093,daily,secondary
+post,N1,VIF,NDX,9.781142671519156,daily,secondary
+post,N1,VIF,SPX,9.894877315218599,daily,secondary
+post,N1,VIF,csi_ret,1.050747963907587,daily,secondary
+post,N1,VIF,usd_ret,1.1680403256422567,daily,secondary
+post,N1,VIF,d_ust10,1.1258999135997294,daily,secondary
+post,N1,condition number,all regressors,6.354132558228161,daily,secondary
+post,N2,VIF,SOX,5.5539732857055,daily,secondary
+post,N2,VIF,NDX,19.596556845582644,daily,secondary
+post,N2,VIF,SPX,11.188420719882714,daily,secondary
+post,N2,VIF,csi_ret,1.0738776109151733,daily,secondary
+post,N2,VIF,usd_ret,1.1720715027805693,daily,secondary
+post,N2,VIF,d_ust10,1.1346817986031392,daily,secondary
+post,N2,condition number,all regressors,9.50664768559588,daily,secondary
+post,N1 Composite,VIF,COMP,14.374959326489881,daily,secondary
+post,N1 Composite,VIF,SPX,14.459865628056464,daily,secondary
+post,N1 Composite,VIF,csi_ret,1.0506856518956933,daily,secondary
+post,N1 Composite,VIF,usd_ret,1.1688483891689523,daily,secondary
+post,N1 Composite,VIF,d_ust10,1.1263104644064819,daily,secondary
+post,N1 Composite,condition number,all regressors,7.76229339691111,daily,secondary
+post,N2 Composite,VIF,SOX,3.899154480351015,daily,secondary
+post,N2 Composite,VIF,COMP,20.21917623889059,daily,secondary
+post,N2 Composite,VIF,SPX,15.089761127931759,daily,secondary
+post,N2 Composite,VIF,csi_ret,1.0653241814821743,daily,secondary
+post,N2 Composite,VIF,usd_ret,1.1704081111301818,daily,secondary
+post,N2 Composite,VIF,d_ust10,1.132756926676694,daily,secondary
+post,N2 Composite,condition number,all regressors,9.96477257047676,daily,secondary
+pre,,correlation,SOX and NDX,0.8670425769556586,weekly,secondary
+pre,,correlation,SOX and COMP,0.8784433212971771,weekly,secondary
+pre,,correlation,SOX and SPX,0.8526405112089633,weekly,secondary
+pre,,correlation,NDX and COMP,0.9909671377508306,weekly,secondary
+pre,,correlation,NDX and SPX,0.9217730018915676,weekly,secondary
+pre,,correlation,COMP and SPX,0.945252292076401,weekly,secondary
+pre,SPEC,VIF,SOX,3.8300572196839062,weekly,secondary
+pre,SPEC,VIF,SPX,4.020485779762483,weekly,secondary
+pre,SPEC,VIF,csi_ret,1.2374015149170212,weekly,secondary
+pre,SPEC,VIF,usd_ret,1.5148737367223881,weekly,secondary
+pre,SPEC,VIF,d_ust10,1.0213029303384051,weekly,secondary
+pre,SPEC,condition number,all regressors,4.260460724043666,weekly,secondary
+pre,N1,VIF,NDX,7.631503931703411,weekly,secondary
+pre,N1,VIF,SPX,8.438268222898792,weekly,secondary
+pre,N1,VIF,csi_ret,1.261740536466748,weekly,secondary
+pre,N1,VIF,usd_ret,1.6078425446099562,weekly,secondary
+pre,N1,VIF,d_ust10,1.0719517428376895,weekly,secondary
+pre,N1,condition number,all regressors,6.369314175827317,weekly,secondary
+pre,N2,VIF,SOX,4.524351971064119,weekly,secondary
+pre,N2,VIF,NDX,9.014907056254222,weekly,secondary
+pre,N2,VIF,SPX,8.77977452034316,weekly,secondary
+pre,N2,VIF,csi_ret,1.2750385046450565,weekly,secondary
+pre,N2,VIF,usd_ret,1.6400909196402584,weekly,secondary
+pre,N2,VIF,d_ust10,1.0726912096452603,weekly,secondary
+pre,N2,condition number,all regressors,7.341036129885208,weekly,secondary
+pre,N1 Composite,VIF,COMP,10.327466299461104,weekly,secondary
+pre,N1 Composite,VIF,SPX,10.998775810605773,weekly,secondary
+pre,N1 Composite,VIF,csi_ret,1.259266142825119,weekly,secondary
+pre,N1 Composite,VIF,usd_ret,1.5664416388659335,weekly,secondary
+pre,N1 Composite,VIF,d_ust10,1.0437758328870361,weekly,secondary
+pre,N1 Composite,condition number,all regressors,7.383887731994517,weekly,secondary
+pre,N2 Composite,VIF,SOX,4.607237334328778,weekly,secondary
+pre,N2 Composite,VIF,COMP,12.423075054692347,weekly,secondary
+pre,N2 Composite,VIF,SPX,11.109308316824807,weekly,secondary
+pre,N2 Composite,VIF,csi_ret,1.2720625452943597,weekly,secondary
+pre,N2 Composite,VIF,usd_ret,1.5898704591151347,weekly,secondary
+pre,N2 Composite,VIF,d_ust10,1.043776100924577,weekly,secondary
+pre,N2 Composite,condition number,all regressors,8.59511741988279,weekly,secondary
+post,,correlation,SOX and NDX,0.8736338868006098,weekly,secondary
+post,,correlation,SOX and COMP,0.8232259608674782,weekly,secondary
+post,,correlation,SOX and SPX,0.7662894706473427,weekly,secondary
+post,,correlation,NDX and COMP,0.9852650965485079,weekly,secondary
+post,,correlation,NDX and SPX,0.9351152585490475,weekly,secondary
+post,,correlation,COMP and SPX,0.9599540425517324,weekly,secondary
+post,SPEC,VIF,SOX,2.5601541339144487,weekly,secondary
+post,SPEC,VIF,SPX,2.7080940678717202,weekly,secondary
+post,SPEC,VIF,csi_ret,1.1335553305122688,weekly,secondary
+post,SPEC,VIF,usd_ret,1.3645492157481234,weekly,secondary
+post,SPEC,VIF,d_ust10,1.21994100407313,weekly,secondary
+post,SPEC,condition number,all regressors,3.232408705619531,weekly,secondary
+post,N1,VIF,NDX,8.167799712988531,weekly,secondary
+post,N1,VIF,SPX,8.517029700643084,weekly,secondary
+post,N1,VIF,csi_ret,1.1165982104760717,weekly,secondary
+post,N1,VIF,usd_ret,1.3671503247913175,weekly,secondary
+post,N1,VIF,d_ust10,1.1999651657332024,weekly,secondary
+post,N1,condition number,all regressors,6.223998132785043,weekly,secondary
+post,N2,VIF,SOX,4.8140860056509185,weekly,secondary
+post,N2,VIF,NDX,15.358641799873611,weekly,secondary
+post,N2,VIF,SPX,9.246398628684503,weekly,secondary
+post,N2,VIF,csi_ret,1.140771528509972,weekly,secondary
+post,N2,VIF,usd_ret,1.3675081555867654,weekly,secondary
+post,N2,VIF,d_ust10,1.2199411050641653,weekly,secondary
+post,N2,condition number,all regressors,8.723877098221697,weekly,secondary
+post,N1 Composite,VIF,COMP,13.07392033978834,weekly,secondary
+post,N1 Composite,VIF,SPX,13.266942291137061,weekly,secondary
+post,N1 Composite,VIF,csi_ret,1.1176775846192504,weekly,secondary
+post,N1 Composite,VIF,usd_ret,1.3646632955937517,weekly,secondary
+post,N1 Composite,VIF,d_ust10,1.2089789499576364,weekly,secondary
+post,N1 Composite,condition number,all regressors,7.932869579453946,weekly,secondary
+post,N2 Composite,VIF,SOX,3.288778452581264,weekly,secondary
+post,N2 Composite,VIF,COMP,16.794780804278137,weekly,secondary
+post,N2 Composite,VIF,SPX,13.479692495323548,weekly,secondary
+post,N2 Composite,VIF,csi_ret,1.134006952706952,weekly,secondary
+post,N2 Composite,VIF,usd_ret,1.3665123301044242,weekly,secondary
+post,N2 Composite,VIF,d_ust10,1.2266162635231521,weekly,secondary
+post,N2 Composite,condition number,all regressors,9.497340326430539,weekly,secondary

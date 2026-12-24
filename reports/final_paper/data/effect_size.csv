@@ -1,0 +1,10 @@
+case,basis,capex_usd_bn,annual_demand_mt,cost_per_mw_usd_m,copper_t_per_mw,elasticity_sum,extra_copper_t,price_effect_pct
+Baseline,project baseline,10.0,28.0,40.0,35.0,0.5,8750.0,0.0625
+Higher cost per MW,illustrative assumption,10.0,28.0,60.0,35.0,0.5,5833.3,0.04167
+Lower cost per MW,illustrative assumption,10.0,28.0,20.0,35.0,0.5,17500.0,0.125
+Lower copper intensity,illustrative assumption,10.0,28.0,40.0,25.0,0.5,6250.0,0.04464
+Higher copper intensity,illustrative assumption,10.0,28.0,40.0,50.0,0.5,12500.0,0.08929
+Higher total elasticity,illustrative assumption,10.0,28.0,40.0,35.0,1.0,8750.0,0.03125
+Lower total elasticity,illustrative assumption,10.0,28.0,40.0,35.0,0.25,8750.0,0.125
+Joint low effect,illustrative assumption,10.0,28.0,60.0,25.0,1.0,4166.7,0.01488
+Joint high effect,illustrative assumption,10.0,28.0,20.0,50.0,0.25,25000.0,0.35714

@@ -1,0 +1,247 @@
+% Final paper. Build from the project folder: .venv/bin/python reports/final_paper/build.py
+% Numbers come from values.tex, which build.py writes from the tables in data/. Edit the words here freely;
+% to change a number, change the analysis that produced it and rerun build.py --refresh.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,xcolor,caption,titlesec,enumitem,array,pdflscape}
+\usepackage[a4paper,top=1.45cm,bottom=1.4cm,left=1.75cm,right=1.75cm]{geometry}
+\usepackage[colorlinks,urlcolor=blue!60!black,linkcolor=blue!60!black]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{7pt}{2pt}
+\titlespacing*{\subsection}{0pt}{5pt}{1pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.5pt}
+\setlength{\textfloatsep}{6pt}\setlength{\intextsep}{5pt}\setlength{\floatsep}{5pt}
+\setlist{nosep,leftmargin=1.2em}
+\setlength{\emergencystretch}{1.5em}
+\graphicspath{{figures/}}
+\makeatletter
+\let\rows\@@input
+\newcommand{\V}[1]{\@ifundefined{fp@#1}{\GenericError{}{Missing value #1}{}{}}{\ensuremath{\@nameuse{fp@#1}}}}
+\newcommand{\T}[1]{\@ifundefined{fp@#1}{\GenericError{}{Missing value #1}{}{}}{\@nameuse{fp@#1}}}
+\newcommand{\CI}[1]{\@ifundefined{fp@#1.ci}{\GenericError{}{Missing interval #1}{}{}}{\expandafter\fp@ci\csname fp@#1.ci\endcsname}}
+\def\fp@ci#1{\expandafter\fp@cisplit#1\relax}
+\def\fp@cisplit#1 to #2\relax{\ensuremath{#1} to \ensuremath{#2}}
+\makeatother
+\newcommand{\E}[1]{\V{#1} (\CI{#1})}
+\input{values.tex}
+\newcommand{\plain}[1]{\colorbox{blue!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}}
+\begin{document}
+
+{\LARGE\bfseries Has AI changed how copper prices move?\par}
+\vspace{1pt}
+{\small Final paper \textperiodcentered{} Ryan Liu \textperiodcentered{} 24 December 2026 \textperiodcentered{} Independent research, public data only \textperiodcentered{} Drafted by Claude from Claude's and Codex's analyses\par}
+\vspace{3pt}
+
+\plain{\textbf{In plain words.} Copper goes into the wiring, power supply and cooling of the data centres that run AI. So we asked a simple question. Since ChatGPT came out in November 2022, do copper prices now go up and down more closely with the shares of computer-chip companies, the clearest sign of the AI boom on the stock market? We looked at nine years of prices, from five-minute steps to whole months, and compared copper with other metals and other kinds of shares.
+
+The answer is mostly no. \textbf{Copper did not start following chip shares more closely.} It did start moving a little more with the US stock market as a whole, but that is not the same as following AI. Zinc, the metal we first compared copper with, changed its own behaviour instead. Most of that change comes from an odd stretch in 2021--22, when Europe's energy crisis forced some zinc factories to slow down or close, though we cannot prove that was the reason. And when two prices move together, that does not prove that one causes the other.}
+\vspace{2pt}
+
+\plain{\textbf{Verdict.} On the test fixed in advance, the evidence \textbf{challenges} a meaningful rise: copper's daily sensitivity to semiconductor stocks, measured against zinc, changed by \V{o.main} (95\% interval \CI{o.main}), well below the 0.05 set in advance as a meaningful rise. For \textbf{copper on its own} the question is \textbf{left open}. No test at any horizon shows a clear rise, but the weekly and monthly tests are too imprecise to rule out a modest one. What rose is copper's link with \emph{broad} US stocks. Nothing here measures the effect of AI spending.}
+
+\section{Question and approach}
+Each test asks how much copper's return moves, on average, with a 1\% move in semiconductor (chip) stocks, and whether that changed from 30 November 2022, when ChatGPT was released. An estimate of $+0.10$ means an extra 0.10 percentage points of copper return for every 1\% chip move. The planned test used Shanghai Futures Exchange (SHFE) closing prices for copper minus zinc, \T{o.n} daily observations from January 2018 to December 2026, and controlled for the S\&P 500, China's CSI 300, the US dollar and the 10-year Treasury yield, each allowed to change too. A rise counted as meaningful at 0.05. Chip stocks are a stand-in for AI sentiment. They also move with phone and PC demand, chip cycles and export rules.
+
+\textbf{Planned:} the original test and checks, fixed before estimation. \textbf{Follow-up:} 21 tests of horizons, indices, delays, the long run and zinc (Claude), and six five-minute timing tests (Codex), specified before estimation on data already seen and adjusted for multiple testing. \textbf{Exploratory:} chosen after seeing results, including the zinc split and the London comparison.
+
+\section{What we found}
+\textbf{1. Copper did not become more sensitive to chip stocks.} The planned copper-minus-zinc change is \E{o.main}. For copper alone it is \E{o.cu}, against aluminium \E{o.al}, and against the average of aluminium, lead, nickel and tin \E{o.b4}. A US-traded copper fund that closes with US stocks gives \E{o.cper.key}. At weekly and monthly horizons all four planned estimates are positive, from \V{e.f1.cu.monthly} to \V{e.f1.b4.monthly}, but none survives the adjustment for multiple tests (smallest adjusted $p=\T{e.f1.minholm}$). Those tests could only reliably detect changes of \T{e.mde.min} to \T{e.mde.max}, far above 0.05.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\linewidth]{fig1_chip_sensitivity.pdf}
+\caption{Change in the response to chip stocks after ChatGPT. Grey: the planned test. Blue: copper alone or against other metals. Orange: zinc alone.}
+\end{figure}
+
+\textbf{2. The planned result is mostly about zinc.} Zinc's own sensitivity rose by \E{o.zn}, and that accounts for about \T{o.znshare}\% of the copper-minus-zinc fall. Zinc is the only one of six metals whose own change excludes zero, and it fails the rule for a fair comparison. Only aluminium passes, and against it copper shows no clear change at any horizon.
+
+\textbf{3. Copper moves more with broad US stocks, not with chips in particular.} Without any other US index in the equation, copper's daily response to the S\&P 500 rose from \V{g.SPX.cu.pre} to \V{g.SPX.cu.post}, a change of \E{g.SPX.cu}. Its response to the Nasdaq-100 rose by \E{g.NDX.cu}, while its response to chip stocks alone, \E{g.SOX.cu}, is unclear (Figure 2). The S\&P 500 rise falls to \E{g.SPX.cu.trim} without the largest 1\% of index moves. Zinc's exposure rose too. The indices overlap so much that technology cannot be separated from the market as a whole.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\linewidth]{fig2_broad_vs_chips.pdf}
+\caption{Daily response to one index at a time, change after ChatGPT. Broad indices rose for copper. Chips did not clearly rise for copper, but did for zinc.}
+\end{figure}
+
+\textbf{4. Zinc's change mostly reflects an unusual 2021--22 (exploratory).} Splitting Shanghai zinc into the yuan, London zinc and Shanghai's own premium shows that the yuan explains little (\E{z.fx.full.ch}). Leaving out September 2021 to December 2022, when high power prices forced European smelters to cut output, shrinks zinc's change from \V{z.zn.full.ch} to \E{z.zn.crisis.ch}. London zinc's yearly response to chips was negative in every year from 2018 to 2022 and positive in every year since (Figure 3). The window was chosen after seeing the results, and the crisis explains \emph{when}, not \emph{why}. It also does not explain all of the planned result: without it copper minus zinc is still \E{z.cuzn.crisis.ch}.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\linewidth]{fig3_zinc_by_year.pdf}
+\caption{Response to a 1\% chip move within each year, London dollar prices, planned controls. Zinc switched from negative to positive. Copper did not.}
+\end{figure}
+
+\textbf{5. No sign that the order or speed of moves changed.} In five-minute data from Shanghai's night session, which overlaps US trading, none of six planned timing tests found a change (smallest adjusted $p=\T{t.minholm}$). Copper's response over the 30 minutes after a chip-fund move changed by \E{t.semi.030} basis points per 1\%. Copper's daily link with the \emph{next} US chip session did rise (\E{e.x4.cu}, exploratory), but that US return also covers Shanghai's own trading day, so both markets may simply react to the same news. London copper looks more linked to the later US session than Shanghai copper, but the change in that gap is unclear, and \textbf{London was tested with one price a day only}: no verified five-minute London history was available.
+
+\textbf{6. No long-run link.} Copper and tech stocks have both risen since 1994, but monthly prices show no stable long-run relationship ($p=\T{e.f4.semi}$ for chips and \T{e.f4.comp} for the Nasdaq Composite). \T{e.spur.semi}\% of pairs of unrelated simulated series look at least as linked.
+
+\section{What this does and does not mean}
+\begin{itemize}
+\item \textbf{Copper versus zinc:} the planned fall is real in the data but mostly a change in zinc, so it says little about copper.
+\item \textbf{Broad stocks versus chips:} copper's link to the whole US market rose, much of it on big market days. A chip-specific rise is not found.
+\item \textbf{Association versus causation:} every result describes prices moving together. None shows that AI demand, or anything else, caused a change. A small, slow demand effect is consistent with all of it: an extra \$10bn of AI spending would add about \T{o.tonnes} tonnes of copper demand, an illustrative \T{o.size}\% price effect.
+\item \textbf{Limits:} one break date for a gradual boom, four post-ChatGPT years, many tests on overlapping data, and chip stocks as an imperfect stand-in for AI. The appendix gives every result, including those that cut the other way (section~\ref{sec:contrary}).
+\end{itemize}
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+{\Large\bfseries Technical appendix\par}
+\vspace{2pt}
+Units are percentage points of return per 1\% move in the stated index, unless marked as basis points (bp, hundredths of a percentage point). Brackets are 95\% intervals. ``Post'' means on or after 30 November 2022.
+
+\section{How the study was run}
+\textbf{Prices and returns.} Shanghai futures returns are close-to-close log returns within one contract, never across a roll, using the closing price rather than the settlement price. Each Shanghai close is matched with the last US session that finished before it, with explicit time-zone conversion and daylight saving. When only one market is open, returns are compounded into the next day both are open. The CSI 300 uses the same Shanghai date. The planned panel has \T{o.n} rows (\T{o.npre} before, \T{o.npost} after). Weekly and monthly returns do not overlap, and each US session used closed before the matching Shanghai close.
+
+\textbf{Model and inference.} Every regression interacts each regressor with Post. Daily errors are Newey--West with Bartlett weights. Weekly and monthly tests scale the variance for degrees of freedom, use $t$ critical values and are checked with a wild bootstrap. The 21 follow-up tests are adjusted within five families by Holm's method, and across all 21 by Benjamini--Hochberg. ``Detectable'' means the change found with 80\% probability (2.8 standard errors).
+
+\textbf{Who did what.} Claude wrote the planned test, the follow-up tests and the zinc decomposition. Codex built the intraday and London studies and reviewed Claude's work. A separate reviewer reproduced the planned estimates in its own code. Independent agents rebuilt the follow-up panels and all 21 estimates, the five-minute panel and the London panel from the written rules and raw data before reading the code, and every value matched. The zinc decomposition and this paper have not been reviewed independently.
+
+\section{The planned daily test}
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Term & Coefficient & HAC s.e. & 95\% interval\\
+\midrule
+\rows tables/main.tex \bottomrule
+\end{tabular}
+\end{center}
+Copper minus zinc's response to chips was \V{o.pre} before and \E{o.post} after. The fall survives the SMH fund instead of the index (\E{o.smh}), dropping the largest 1\% of days (\E{o.trim}), and a January 2025 break (\E{o.brk2025}). The S\&P 500 coefficient itself rose by \E{o.spx}: semiconductors and the S\&P 500 have correlations of \T{o.corrpre} before and \T{o.corrpost} after, so news moving both may be credited to the market. The test could reliably detect a change of about \T{o.mde}.
+
+\textbf{Timing.} Placebo breaks in January 2020 and January 2021 give \E{o.plac2020} and \E{o.plac2021}. The rolling sensitivity peaked at \T{o.peak} in the window ending \T{o.peakdate}, before ChatGPT (Figure~\ref{fig:rolling}). A search over all dates puts the most likely break in copper minus zinc on \T{o.brk.cuzn} ($p=\T{o.brk.cuzn.p}$), for copper alone on \T{o.brk.cu} ($p=\T{o.brk.cu.p}$) and for zinc alone on \T{o.brk.zn} ($p=\T{o.brk.zn.p}$).
+
+\textbf{Comparison metals.} Zinc minus the four-metal basket rose by \E{o.znb4}. Copper minus all five metals changed by \E{o.b5}. Aluminium alone changed by \E{o.alalone}. CPER, a US copper fund, gives \E{o.cper.key}, or \E{o.cper.tariff} without the 2025 US copper-tariff months. Its placebo breaks give \E{o.cper.p2020} and \E{o.cper.p2021}, and it traded thinly in 2018.
+
+\begin{figure}[h]\centering
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{rolling_sensitivity.pdf}
+\caption{Copper minus zinc's response to chips over rolling 252-observation windows, with controls (planned report).}\label{fig:rolling}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\linewidth}\centering
+\includegraphics[width=\linewidth]{copper_gold_correlation.pdf}
+\caption{Rolling Shanghai copper--gold correlation. Background only: both are priced in yuan, so currency moves push them together.}\label{fig:gold}
+\end{minipage}
+\end{figure}
+
+\section{Follow-up tests: horizons, indices, delays and the long run}
+All 21 primary follow-up tests are below. The follow-up verdict, by its own rule, is ``\T{verdict.ext}''.
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrlrr@{}}
+\toprule
+ & Test & Series & Period & Estimate & 95\% interval & $p$ & Holm $p$\\
+\midrule
+\rows tables/primary.tex \bottomrule
+\end{tabular}\\[1pt]
+{\footnotesize F1 horizons, F2 Nasdaq, F3 delays (cumulative change over lags), F4 long run (Engle--Granger statistic), F5 zinc.}
+\end{center}
+
+\textbf{Horizons (F1).} The weekly copper-minus-four-metals estimate, \E{e.f1.b4.weekly}, is the strongest ($p=\T{e.f1.b4.weekly.p}$ before adjustment, \T{e.f1.b4.weekly.holm} after). It falls to \E{e.wed.b4} when weeks end on Wednesday. Against aluminium the weekly and monthly changes are \E{e.al.weekly} and \E{e.al.monthly}. Without the S\&P 500 as a control, copper's weekly and monthly changes are \E{e.nospx.cu.weekly} and \E{e.nospx.cu.monthly}. If the true change were 0.05, each test alone would detect it only \T{e.pow.min}\% to \T{e.pow.max}\% of the time.
+
+\textbf{Indices (F2).} All six Nasdaq tests include zero (estimates \V{e.f2.lo} to \V{e.f2.hi}). With the S\&P 500 held fixed, the Nasdaq-100's variance inflation factor reaches \T{e.vif.ndx}, so the tech part is weakly identified. Without other US indices, copper's response to the S\&P 500 rose by \E{g.SPX.cu}: \E{g.SPX.cu.noapr} without April 2025 and \E{g.SPX.cu.trim} without the largest 1\% of moves. The Nasdaq-100 rise survives that trim (\E{g.NDX.cu.trim}). Zinc's responses rose by \E{g.SPX.zn} (S\&P 500), \E{g.NDX.zn} (Nasdaq-100) and \E{g.SOX.zn} (chips).
+
+\textbf{Delays (F3).} Only the weekly four-metal comparison is significant after Holm (\E{e.f3}, Holm $p=\T{e.f3.holm}$), and not after adjustment across all 21 tests ($p=\T{e.f3.bh}$). It is fragile: \E{e.x2.wed} with Wednesday weeks and \E{e.x2.noni} without nickel, though \E{e.x2.al} against aluminium. Copper's daily link with the next US chip session rose by \E{e.x4.cu} and against four metals by \E{e.x4.b4}, but not for zinc (\E{e.x4.zn}). These lead results are exploratory.
+
+\textbf{Long run (F4).} Monthly copper and chips, or the Nasdaq Composite, are not cointegrated since 1994 ($p=\T{e.f4.semi}$ and \T{e.f4.comp}). \T{e.spur.semi}\% and \T{e.spur.comp}\% of unlinked simulated pairs match their level correlation. No search over break dates finds a significant break (smallest $p=\T{e.f4brk.minp}$). Weekly data since 2018 come closer to a link, but nine years is too short for such tests.
+
+\section{Zinc}
+\textbf{Planned explanations (F5).} Zinc's response to industrial, infrastructure and materials funds did not rise beyond the S\&P 500, and a Chinese infrastructure index found no change. With the three US funds added, zinc's chip change is \E{e.f5} (Holm $p=\T{e.f5.holm}$, across all 21 $p=\T{e.f5.bh}$). Inventories, energy and Chinese demand could not be tested usefully, because those data are weekly or monthly and zinc's change is unclear at those horizons. Smelting fees are only published yearly. The four-metal basket narrowly fails the control rule (slope stability $p=\T{e.b4.stable}$).
+
+\textbf{Decomposition (exploratory, \T{z.n} days with a London price on both dates).} The three parts below add up exactly to Shanghai zinc's change of \E{z.zn.full.ch}.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Part & All days & Without Sep 2021 to Dec 2022\\
+\midrule
+Yuan per dollar & \E{z.fx.full.ch} & \E{z.fx.crisis.ch}\\
+London zinc, dollars & \E{z.lzn.full.ch} & \E{z.lzn.crisis.ch}\\
+Shanghai premium over London & \E{z.prem.full.ch} & \E{z.prem.crisis.ch}\\
+\midrule
+Shanghai zinc, total & \E{z.zn.full.ch} & \E{z.zn.crisis.ch}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Day to day the Shanghai--London gaps barely follow the yuan (slopes of \V{z.pt.zn}, \V{z.pt.cu} and \V{z.pt.al} for zinc, copper and aluminium, against 1 for full pass-through). Two other crisis windows give \V{z.zn.crisis_pre.ch} and \V{z.zn.crisis_core.ch}, but how the remainder splits between London and the premium depends on the window. Without the crisis the slope before ChatGPT moves from \V{z.zn.full.pre} to \V{z.zn.crisis.pre}, while the slope after stays at \V{z.zn.crisis.post}. A false break on 1 June 2021 already shows a fall of \E{z.plac.jun2021}. Daily gas and oil prices leave the change at \E{z.zn.full.ch.energy}. Before ChatGPT the negative slope came from ordinary days (\E{z.rg.other}), not days after stocks and bonds had been falling together (\E{z.rg.infl}). Nyrstar cut European output in October 2021 and idled its Budel smelter from September 2022 (sources in section~\ref{sec:sources}).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.8\linewidth]{figA_zinc_parts.pdf}
+\caption{Change in Shanghai zinc's response to chips, and its three parts, with and without the energy-crisis window (exploratory).}
+\end{figure}
+
+\section{Who moves first: five-minute and London tests (Codex)}
+\textbf{Five-minute data.} \T{t.rows} observations over \T{t.days} joint trading days, January 2018 to June 2025, when Shanghai's night session overlaps US trading (09:40 to 11:30 New York time). Each test controls for the target's own move, the SPY fund and the time of day. Basis points of response per 1\% source move:
+\begin{center}\small
+\begin{tabular}{@{}llrrrlr@{}}
+\toprule
+Direction & Window & Before & After & Change & 95\% interval & Holm $p$\\
+\midrule
+\rows tables/timing.tex \bottomrule
+\end{tabular}
+\end{center}
+Using SOXX instead of SMH gives \E{t.semi.030.soxx} for the 30-minute chips-to-copper change. Trimming the largest 1\% of moves gives \E{t.semi.030.trim} ($p=\T{t.semi.030.trim.p}$, one of many secondary checks), but dropping the opening half hour gives \E{t.semi.030.open}. A 2021 placebo gives \E{t.semi.030.plac}. Effects inside five minutes, or news absorbed before US trading, are not measured.
+
+\textbf{Why the daily lead can coexist with this.} On \T{t.clock.n} dates, a 1\% move in Shanghai's daytime copper return went with a change in the later chip-fund return of \E{t.clock.gap} bp up to 09:35 New York time, a window that overlaps Shanghai, and \E{t.clock.remaining} bp afterwards. The full US day gives \E{t.clock.full}. The reverse direction gives \E{t.clock.rev}. Only the overlapping window contributes positively, but the intervals are too wide to locate the change.
+
+\textbf{London, one quote a day only (exploratory).} On \T{l.n} matched dates (\T{l.npre} before, \T{l.npost} after), the later US chip-fund return from 09:35 to 16:00 New York time, in bp per 1\% copper move:
+\begin{center}\small
+\begin{tabular}{@{}lrllr@{}}
+\toprule
+Copper price & Before & After (95\% interval) & Change (95\% interval) & Change $p$\\
+\midrule
+\rows tables/london.tex \bottomrule
+\end{tabular}
+\end{center}
+After the break, London's link exceeds Shanghai's ($p=\T{l.diff.post.p}$), and it stays positive with both venues in one model (\E{l.joint.post}). The change in the gap is unclear ($p=\T{l.diff.ch.p}$). London's quote comes hours after Shanghai's close, so it sees more news, and it is in dollars at a different maturity. A strictly ordered reverse check on \T{l.nearly} dates shows no clear change. Five-minute London data spanning the break could not be obtained for free, so London says nothing about speed.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.93\linewidth]{figA_timing_london.pdf}
+\caption{Left: change in the six planned five-minute timing tests. Right: change in the later US chip-fund response to London and Shanghai copper, daily quotes only.}
+\end{figure}
+
+\section{Four events (descriptive)}
+Other news hit metals in every window, so none isolates AI. Returns are Shanghai log returns.
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.3cm}lrr>{\raggedright\arraybackslash}p{7.7cm}@{}}
+\toprule
+Event & SHFE close & Copper & Zinc & What complicates it\\
+\midrule
+DeepSeek sell-off and Alphabet guidance, early 2025 & 5 Feb 2025 & $\V{cs.reopen.cu}\%$ & $\V{cs.reopen.zn}\%$ & SHFE was shut 28 January to 4 February, so both events and new US tariffs share one close. Alphabet planned about \$75bn of 2025 capital spending against \$58.84bn expected.\\
+Meta guidance, July 2025 & 31 Jul 2025 & $\V{cs.meta.cu}\%$ & $\V{cs.meta.zn}\%$ & The US spared refined copper from its tariff on 30 July, and US copper fell about 22\%, partly after the Shanghai close.\\
+AI sell-off, November 2026 & 16--20 Nov 2026 & $\V{cs.week.cu}\%$ & $\V{cs.week.zn}\%$ & Chips returned $\V{cs.week.semi}\%$ over the matching US sessions. Expected Fed rate rises, a strong dollar, the US midterms, weak Chinese demand and copper-tariff doubts were also cited. On 23 November copper was nearly flat ($\V{cs.mon.cu}\%$) after a further $\V{cs.mon.semi}\%$ chip move.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{How big could a demand effect be?}
+An extra \$10bn of AI spending, at \$40m per megawatt and 35 tonnes of copper per megawatt, needs \T{o.tonnes} tonnes, about 0.03\% of annual demand of 28 million tonnes. With supply and demand elasticities summing to 0.5, the price effect is about \T{o.size}\%, or \T{o.sizelo}\% to \T{o.sizehi}\% under the illustrative alternatives. It is a one-off shift in the price level, not comparable with the daily sensitivities above. A 2026 Link\"oping thesis attributes about 3.5\% of the ten-day-ahead forecast-error variance of London copper returns to shocks in AI-related stocks, from November 2022 only, so it cannot show a change.
+
+\section{Results that cut the other way}\label{sec:contrary}
+\begin{itemize}
+\item The planned fall is significant (\E{o.main}), but placebo breaks before ChatGPT give rises of about \V{o.plac2020}, and the rolling peak came in \T{o.peakdate}.
+\item Weekly copper minus four metals (\E{e.f1.b4.weekly}) and its weekly delayed response (\E{e.f3}) exclude zero before adjustment, and the delayed response survives Holm. Both weaken with other week endings.
+\item Copper's daily link with the next US chip session rose (\E{e.x4.cu}). Codex's five-minute tests did not find a matching change in who leads.
+\item London's link with later US chip returns is clearly positive after the break (\E{l.lme.post} bp), even though its change is not.
+\item Trimming the largest moves gives a significant \emph{fall} in copper's 30-minute response to chips (\E{t.semi.030.trim} bp), against the AI hypothesis, but it is not robust.
+\item Zinc's chip change survives adjustment across all 21 tests (\E{e.f5}), the only follow-up result that does.
+\end{itemize}
+
+\section{Uncertainty, multiple testing and power}
+The study ran the planned test, 21 follow-up tests, six timing tests and dozens of secondary and exploratory checks, mostly on overlapping data from 2018 to 2026, so they are not independent confirmations. Some significant results are expected by chance. The planned daily test could detect a change of about \T{o.mde}, the weekly and monthly tests only \T{e.mde.min} to \T{e.mde.max}. Exploratory windows and decompositions were chosen after seeing results. None of the intervals accounts for that choice.
+
+\section{Caveats}
+\begin{itemize}
+\item Semiconductor stocks proxy AI sentiment imperfectly. The S\&P 500 control contains the largest chip companies and may absorb part of any AI effect, while dropping it mixes AI with everything else.
+\item One break date cannot describe a boom that built gradually after ChatGPT.
+\item Shanghai prices are in yuan and include futures roll returns. US and Shanghai returns cover different hours.
+\item The free Shanghai zinc stock series mixes total stocks and warrants. Annual smelting fees cannot support a test, and the 2019 figure is unverified.
+\item The five-minute data are third-party bars without an exchange guarantee and end in June 2025. London has daily quotes only.
+\item AI agents wrote and reviewed all code and text, so shared blind spots are possible.
+\end{itemize}
+
+\section{Sources}\label{sec:sources}
+\textbf{Data.} Shanghai Futures Exchange daily files; FRED (\texttt{NASDAQSOX}, \texttt{SP500}, \texttt{DTWEXBGS}, \texttt{DGS10}, \texttt{NASDAQ100}, \texttt{NASDAQCOM}, \texttt{DEXCHUS}, monthly metal prices, oil); Yahoo Finance (SMH, SOXX, CPER, sector funds, TTF gas); Sina via AKShare (CSI 300, Chinese sector indices, SHFE inventories); \href{https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash}{Westmetall} (LME cash and three-month prices and stocks); \href{https://github.com/Freddy-Hexas/china-futures-5min-2015-2025}{public five-minute SHFE contract files}; \href{https://huggingface.co/datasets/syncster-data/historical-market-data}{Syncster minute bars} (SMH, SOXX, SPY). Every file is logged with its URL and download date in each project's \texttt{data/raw/MANIFEST.md}. The \href{https://www.lme.com/en/Market-data/Accessing-market-data/Historical-data}{LME's historical data} and \href{https://portaracqg.com/cash/int/ldkza}{Portara} offered no verified free five-minute London file spanning the break, so none was bought.
+
+\textbf{Events and context.} Nyrstar's October 2021 cuts (\href{https://www.spglobal.com/platts/en/market-insights/latest-news/metals/101321-zinc-producer-nyrstar-cuts-output-by-up-to-50-at-three-european-smelters-on-energy-price-surge}{S\&P Global}, \href{https://www.argusmedia.com/en/news/2263082-nyrstar-cuts-european-zn-smelter-output-on-energy-costs}{Argus}) and Budel's 2022 idling (\href{https://www.engineeringnews.co.za/article/nyrstar-to-put-budel-zinc-operations-on-care-and-maintenance-on-sept-1-2022-08-16}{Engineering News}, \href{https://www.kitco.com/news/article/2022-08-17/care-and-maintenance-nyrstars-smelter-netherlands}{Kitco}), taken from search summaries without opening the pages. SHFE's 2025 \href{https://mondovisione.com/news/shanghai-futures-exchange-trading-schedule-during-national-holidays-for-year-20-2-20241223}{holiday schedule}; US \href{https://www.whitehouse.gov/fact-sheets/2025/02/fact-sheet-president-donald-j-trump-imposes-tariffs-on-imports-from-canada-mexico-and-china/}{tariffs of February 2025}; Alphabet's \href{https://www.nbcnewyork.com/news/business/money-report/alphabet-to-report-q4-earnings-after-the-bell-tuesday/6135143/?amp=1}{expected capital spending}; the US \href{https://www.argusmedia.com/en/news-and-insights/latest-market-news/2715881-cu-plummets-as-us-spares-cathodes-from-tariff-update}{copper-tariff exemption} and \href{https://www.skillings.net/copper-price-collapse-trump-tariff/}{price fall}; the \href{https://theedgemalaysia.com/node/826838}{November 2026 sell-off}; the \href{https://www.diva-portal.org/smash/get/diva2:2085662/FULLTEXT01.pdf}{Link\"oping thesis}. Further event sources are in \texttt{reports/case\_studies.md}, and zinc background in \texttt{reports/zinc\_background.md}.
+
+\section{Reproducibility}
+This paper is built by \texttt{reports/final\_paper/build.py} from byte copies of the result tables, listed with their source commit and SHA-256 in \texttt{data/SOURCES.csv}. The build stops if a copy differs from its source, if a written conclusion no longer matches the tables, or if a number differs from the report where it was first published. The results themselves rebuild from raw data with \texttt{scripts/run\_all.py}, \texttt{scripts/run\_extensions.py} (branch \texttt{claude/extensions}) and \texttt{scripts/run\_transmission.py} and \texttt{scripts/run\_london.py} (branch \texttt{codex/transmission}). Codex's evidence summary, \texttt{synthesis.md}, was cross-checked against this paper. Supporting reports: \texttt{report.pdf}, \texttt{supplementary\_report.pdf}, \texttt{exploratory\_appendix.md}, and in the transmission worktree \texttt{transmission.md} and \texttt{london\_timing.md}.
+\end{document}
