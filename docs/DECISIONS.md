@@ -106,3 +106,38 @@ Status: DECIDED 2026-12-22 · Claude · Ryan approved: yes
 Question: Can estimation go ahead without a Codex review of the returns and alignment?
 Decision: Yes. An independent Claude reviewer rebuilt both from the rules and raw data before reading the code. AGENTS.md section 7 now allows this.
 Reason: Codex is not working today. The rebuild matched all 2,069 observations. Limitation: both are Claude, so a shared blind spot is possible.
+
+---
+
+The entries below belong to `docs/EXTENSION_SPEC.md`. They do not affect the main specification. All were settled before any extension estimate was computed.
+
+## D-014 · Weekly and monthly periods
+Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
+Question: Where does each period end, and what happens at the edges?
+Options: calendar period ends; last complete session; overlapping windows.
+Decision: End each ISO week or calendar month at its last session with every main series present. Sum daily same-contract returns between endpoints. Leave out a final week or month the sample does not reach the end of (the week of 21 December 2026 and December 2026).
+Reason: No overlap, no use of later data, and gaps in the dollar index move an endpoint by a session instead of removing a whole period.
+
+## D-015 · Periods that straddle 30 November 2022
+Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
+Decision: Post = 1 only when every session in the period is on or after 30 November 2022. The week ending 2 December 2022 therefore counts as before; December 2022 is the first month after.
+Reason: Reproduces the daily dummy exactly and keeps the after-period clean.
+
+## D-016 · Separate folder for extension downloads
+Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
+Decision: Save new raw files in `data/raw/extension/<date>/`, used only once marked COMPLETE. Do not refresh the original files.
+Reason: The original analysis must keep reproducing from its own snapshot.
+
+## D-017 · Choices the extension spec left open
+Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
+Recorded after the runs, at the request of the methods review. None was changed after seeing results.
+- Zinc fundamentals are tested in two sets: A (LME stocks, gas, oil; all 459 weeks) and B (A plus SHFE stocks; 445 weeks), because the SHFE series has gaps and switches definition.
+- Chinese macro series enter as published levels or yearly rates. Months without a separate value-added figure are dropped, 18 in all.
+- One blank CPI month is interpolated, for the deflated long-run checks only.
+- Gregory-Hansen adds a common-trend version and London copper, both secondary.
+- Henry Hub gas was downloaded but not used. European gas is the relevant energy cost for zinc smelters.
+- "No value published after the close enters" refers to when prices are observed. FRED publishes oil and dollar values later.
+
+## D-018 · Checks added after results
+Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
+Decision: X1 to X3 were added on seeing the first results and X4 to X6 at the methods review's request. All are in `ext_exploratory.py`, labelled exploratory, and none enters the verdict.

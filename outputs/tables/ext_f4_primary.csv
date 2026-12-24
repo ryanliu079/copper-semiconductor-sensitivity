@@ -1,0 +1,3 @@
+family,test,dependent,index,freq,statistic,p,crit_5pct,n,start,end,both_i1
+F4,"Engle-Granger ct, copper on SOX",cu,semi,monthly,-3.1282152138252393,0.21172662576106438,-3.80503553583169,391,1994-05-01,2026-11-01,True
+F4,"Engle-Granger ct, copper on Nasdaq Composite",cu,comp,monthly,-3.085694381547646,0.22815942516586923,-3.80503553583169,391,1994-05-01,2026-11-01,True

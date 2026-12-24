@@ -1,0 +1,5 @@
+test,dependent,freq,wald,df,p,n,status
+lags 1-5: all semiconductor interactions zero,cu,daily,7.819373348191113,5,0.1664752898426462,2064,secondary
+lags 1-5: all semiconductor interactions zero,cu - basket4,daily,2.9918158819080936,5,0.7012476635542896,2064,secondary
+lags 1-4: all semiconductor interactions zero,cu,weekly,4.011374639216147,4,0.4057376803444061,455,secondary
+lags 1-4: all semiconductor interactions zero,cu - basket4,weekly,4.291049596035409,4,0.3694851716778352,455,secondary

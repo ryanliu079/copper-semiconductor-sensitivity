@@ -1,0 +1,173 @@
+% Build from the project folder: python scripts/run_extensions.py --report
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype,amsmath,graphicx,booktabs,xcolor,caption,titlesec,enumitem,pdflscape}
+\usepackage[a4paper,top=1.6cm,bottom=1.5cm,left=1.9cm,right=1.9cm]{geometry}
+\usepackage[colorlinks,urlcolor=blue!60!black,linkcolor=black]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{8pt}{2pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.2em}
+\graphicspath{{../outputs/figures/}}
+\makeatletter
+\let\rows\@@input % plain input, usable inside a table
+\newcommand{\val}[1]{\@ifundefined{ext@#1}{\GenericError{}{Missing value #1}{}{}}{\ensuremath{\@nameuse{ext@#1}}}}
+\newcommand{\ci}[1]{\@ifundefined{ext@#1.ci}{\GenericError{}{Missing interval #1}{}{}}{\cisplit{\@nameuse{ext@#1.ci}}}}
+\newcommand{\txt}[1]{\@ifundefined{ext@#1}{\GenericError{}{Missing value #1}{}{}}{\@nameuse{ext@#1}}}
+\def\cisplit#1{\begingroup\edef\x{#1}\expandafter\cido\x\relax\endgroup}
+\def\cido#1 to #2\relax{\ensuremath{#1} to \ensuremath{#2}}
+\makeatother
+\newcommand{\est}[1]{\val{#1} (\ci{#1})}
+\input{../outputs/tables/ext_report_values.tex}
+\begin{document}
+{\LARGE\bfseries Copper and AI-related stocks over longer horizons\par}
+{\small Supplement to ``Has AI changed the pricing dynamics of copper futures?'' \textperiodcentered{} Ryan Liu \textperiodcentered{} 24 December 2026 \textperiodcentered{} Public data only\par}
+
+\colorbox{blue!7}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{Verdict: left open.}
+Copper's weekly and monthly sensitivity to semiconductor stocks is estimated to have risen after ChatGPT, but none of the four planned tests is significant after allowing for multiple testing. The tests are weak: they could reliably detect only changes of \txt{mde.min} to \txt{mde.max}, against a threshold of 0.05. This is not evidence that nothing changed.
+\\[3pt]
+Copper's daily co-movement with \emph{US equities as a whole} did rise. That is a planned secondary result, not adjusted for multiple testing, and big market days account for much of it. There is no clear sign that semiconductors or technology are special within it. Nothing here identifies an effect of AI.}}
+
+\section{What was tested, and how far to trust it}
+The first report's verdict was that daily data challenge a meaningful rise in copper's sensitivity to semiconductor stocks relative to zinc. Copper alone showed no clear change (\est{h.cu.daily.gamma}). An exploratory test found that zinc's own sensitivity had risen. This supplement asks whether longer horizons, other technology indices, delays or price levels tell a different story, and why zinc moved.
+
+Methods, thresholds and the verdict rule were written in \texttt{docs/EXTENSION\_SPEC.md} before any of these estimates were computed. The daily results were already known and the period is the same, so nothing here is a test on fresh data. Results carry one of three labels:
+\begin{itemize}
+\item \textbf{Primary:} 21 tests in five families, chosen in advance. Their $p$-values are adjusted within each family by Holm's method, which raises them to allow for the number of tests.
+\item \textbf{Secondary:} planned in advance, not adjusted for multiple testing.
+\item \textbf{Exploratory:} added after seeing results.
+\end{itemize}
+
+Each regression follows the original equation: a return on semiconductors, a before/after indicator for ChatGPT (30 November 2022), their product, and the S\&P 500, CSI 300, dollar and Treasury yield, each allowed to change after the break. An estimate of $+0.10$ means an extra 0.10 percentage points of copper return per 1\% semiconductor return. Brackets show 95\% intervals. Because zinc itself moved, the main comparisons are copper alone and copper minus the average of aluminium, lead, nickel and tin (``four metals''; ``five metals'' adds zinc).
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.76\linewidth]{ext_prices.pdf}
+\caption{Price paths since January 2018. All five end higher, which on its own says nothing about whether they are linked (section 5).}
+\end{figure}
+
+\section{Longer horizons: larger estimates, wide intervals}
+Weekly and monthly returns do not overlap, and each US session used closed before the matching Shanghai close. There are \txt{n.daily} daily, \txt{n.weekly} weekly and \txt{n.monthly} monthly observations.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.76\linewidth]{ext_horizons.pdf}
+\caption{Change in semiconductor sensitivity after ChatGPT at three horizons.}
+\end{figure}
+
+At daily frequency the change is \est{h.cu.daily.gamma} for copper and \est{h.b4.daily.gamma} against four metals. All four weekly and monthly primary estimates are positive. The strongest, weekly copper against four metals, is \est{h.b4.weekly.gamma}, with $p=\txt{f1.b4.weekly.p}$ before adjustment and \txt{f1.b4.weekly.holm} after. Five checks weaken the pattern:
+\begin{itemize}
+\item Ending weeks on Wednesday cuts it to \est{wed.b4}.
+\item Against aluminium, the only metal that passes the control checks in section 6, it is \est{h.al.weekly.gamma}.
+\item It comes from an unusual negative slope before ChatGPT (\est{h.b4.weekly.pre}). The slope afterwards is \est{h.b4.weekly.post}. A false break in January 2021 gives \est{plac.b4.weekly.2021}, so this link was unstable before 2022.
+\item One week, ending 15 July 2022, matters. Without it the estimate is \est{x5.b4}, and copper alone falls from \val{h.cu.weekly.gamma} to \val{x5.cu} (exploratory).
+\item The sign depends on the S\&P 500 control. Without it, copper's change is \est{nospx.cu.weekly} weekly and \est{nospx.cu.monthly} monthly.
+\end{itemize}
+
+\textbf{Does the link strengthen with horizon?} There are hints, but nothing reliable. The weekly change exceeds the daily one by \est{diff.b4.weekly.gamma} against four metals and \est{diff.b5.weekly.gamma} against five. Both only just exclude zero, and both rest on the week ending that the first check questions. The monthly gap against four metals is \est{diff.b4.monthly.gamma}, and for copper alone both gaps include zero. After ChatGPT, the monthly slope against four metals is itself positive (\est{h.b4.monthly.post}).
+
+\textbf{Power.} If the true change were 0.05, these tests would detect it only \txt{pow.min}\% to \txt{pow.max}\% of the time. Monthly data give 48 observations after the break. More horizons cannot fix a short sample.
+
+\section{Nasdaq: broad equity exposure rose, a technology part cannot be separated}
+\begin{figure}[h]\centering
+\includegraphics[width=0.76\linewidth]{ext_rolling_correlation.pdf}
+\caption{Rolling 252-observation correlation of copper with US indices. The lines overlap because the indices themselves move together. The jump in 2025--26 comes from April 2025, the month of the US tariff sell-off: in windows ending June 2025 to March 2026 the S\&P 500 correlation averages \txt{april.with}, or \txt{april.without} with that month left out (exploratory).}
+\end{figure}
+
+\textbf{Total exposure rose (secondary).} With no other US index in the equation, copper's daily sensitivity rose by \est{gross.NDX.cu.daily.gamma} to the Nasdaq-100, \est{gross.COMP.cu.daily.gamma} to the Nasdaq Composite and \est{gross.SPX.cu.daily.gamma} to the S\&P 500. For semiconductors the rise is \est{gross.SOX.cu.daily.gamma}. The broad-index rises also appear against four metals. At weekly frequency the S\&P 500 change is unclear: \est{gross.SPX.cu.weekly.gamma}.
+
+\textbf{A technology-specific change is not visible, and not ruled out (primary).} Once the S\&P 500 is included, the Nasdaq-100 change is \est{n1.cu}. With all three indices together, neither the Nasdaq-100 nor semiconductors shows a clear change of its own. A joint test that none of the three changed gives $p=\txt{joint.N2.cu.daily}$ for copper and \txt{joint.N2.b4.daily} against four metals (secondary).
+
+\textbf{The indices are hard to separate.} The Nasdaq-100 and S\&P 500 have a correlation of \txt{corr.NDX.SPX.pre} before and \txt{corr.NDX.SPX.post} after the break. The variance inflation factor measures how much this overlap widens an estimate's uncertainty. For the Nasdaq-100 it reaches \txt{vif.N2.NDX.post}, above the limit of 10 set in advance, so its separate coefficient is weakly identified. The data point to US equities and cannot say which part. Figure 4 shows the same problem over time: with the S\&P 500 held fixed, the Nasdaq-100 slope dips far below zero in 2022 and then returns, with a wide interval throughout.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.76\linewidth]{ext_rolling_sensitivity.pdf}
+\caption{Rolling 252-observation sensitivity of copper, controlling for the S\&P 500, CSI 300, dollar and Treasury yield.}
+\end{figure}
+
+\textbf{Large days matter (exploratory).} Without April 2025, copper's rise is \est{x1.SPX.cu.without} to the S\&P 500 and \est{x1.NDX.cu.without} to the Nasdaq-100. Without the largest 1\% of index moves, they fall to \est{x1.SPX.cu.largest} and \est{x1.NDX.cu.largest}. Against four metals, neither then excludes zero. False breaks in 2020 and 2021 show no clear change. Zinc's exposure to the S\&P 500 also rose, by \est{x1.SPX.zinc.full}, so this is not unique to copper.
+
+\section{Delayed transmission: one fragile result}
+Adding five daily or four weekly lags, the cumulative change is unclear in three of four primary tests. The exception is weekly copper against four metals, \est{f3.b4.weekly} (Holm $p=\txt{f3.b4.weekly.holm}$). I treat it as a clue and not as evidence of delay:
+\begin{itemize}
+\item The lags alone are not jointly significant ($p=\txt{lagjoint.b4.weekly}$), and it does not survive adjustment across all 21 tests ($p=\txt{f3.b4.weekly.bh}$).
+\item In exploratory checks it falls to \est{x2.wed} with weeks ending on Wednesday, and to \est{x2.noni} without nickel. Against aluminium it holds up: \est{x2.al}.
+\item Copper alone shows nothing clear: \est{f3.cu.weekly}.
+\end{itemize}
+\textbf{The next US session.} The planned check asked whether copper also moves with the US session that comes \emph{after} the Shanghai close. It does: the post-ChatGPT daily slope is \est{lead.cu.daily.post}. The independent review then added the S\&P 500's next session too (exploratory). On that basis the daily link with next-session semiconductors rose by \est{x4.cu.daily.change} for copper and \est{x4.b4.daily.change} against four metals, but not for zinc. Against four metals this starts from a negative slope before ChatGPT, and the slope afterwards is \est{x4.b4.daily.post}. Weekly changes are unclear. The next US return is measured from one US close to the next, so it also covers news from Shanghai's own trading day. The result may therefore show both markets reacting to the same Asian-hours news, which the main daily design misses. It was found after the fact and deserves a planned test with intraday prices.
+
+\section{Long run: rising together does not prove a link}
+\begin{figure}[h]\centering
+\includegraphics[width=0.86\linewidth]{ext_longrun.pdf}
+\caption{Left: monthly prices since 1994. Right: how often pairs of simulated, unlinked random walks with the same drifts are at least as correlated as the real pair.}
+\end{figure}
+
+Monthly copper has a correlation of \txt{spur.cu.semi.monthly} with semiconductors and \txt{spur.cu.comp.monthly} with the Nasdaq Composite in log levels since 1994. Yet \txt{spur.cu.semi.monthly.share}\% and \txt{spur.cu.comp.monthly.share}\% of unlinked simulated pairs do at least as well. In monthly growth rates the correlations are \txt{spur.cu.semi.monthly.growth} and \txt{spur.cu.comp.monthly.growth}, a real short-run association.
+
+\textbf{Cointegration (primary).} Two wandering series are cointegrated if some combination of them keeps returning to a stable level, which is what a genuine long-run link looks like. Unit-root tests show that copper and both indices wander in levels but not in changes, so the test applies. It finds no long-run link with semiconductors ($p=\txt{eg.cu.semi.monthly.ct}$) or the Nasdaq Composite ($p=\txt{eg.cu.comp.monthly.ct}$). Reversing the direction, removing inflation or allowing one shift at an unknown date does not change this.
+
+\textbf{Since 2018 (secondary).} Weekly Shanghai copper and semiconductors come closer: $p=\txt{eg.cu.semi.weekly.ct}$ with a trend, \txt{eg.cu.semi.weekly.c} without, and \txt{gh.cu.semi.weekly.min} if the relationship may shift once. Only \txt{spur.cu.semi.weekly.share}\% of unlinked pairs match their level correlation of \txt{spur.cu.semi.weekly}. A second method (Johansen) points to a link for three of the four pairs of copper price and index, but standard critical values are too lenient here. With simulated ones the $p$-values run from \txt{x6.0.min} to \txt{x6.0.max}, and with one lag added all four exceed 0.05 (exploratory). London copper gives no link on the first method. Nine years is short for this kind of test, and none of these results is adjusted for multiple testing. It is worth revisiting with more data, not a finding.
+
+\textbf{Break dates.} None of four searches over all dates finds a significant break. The most likely dates are \txt{brk.semi_ret.cu} for weekly copper on semiconductors ($p=\txt{brk.semi_ret.cu.p}$), \txt{brk.semi_ret.b4} for copper against four metals ($p=\txt{brk.semi_ret.b4.p}$) and \txt{brk.ndx_ret.cu} for daily copper on the Nasdaq-100 ($p=\txt{brk.ndx_ret.cu.p}$). The second date is close to the launch, but the evidence for any break there is weak. A search for several breaks picks none, though that method would miss modest changes. The first report's search did find a break in copper minus zinc, most likely in January 2025. The data do not single out ChatGPT.
+
+\section{Zinc: still unexplained, and a poor control}
+\begin{figure}[h]\centering
+\includegraphics[width=0.70\linewidth]{ext_zinc_factors.pdf}
+\caption{Change in daily sensitivity to each index, with the S\&P 500 kept. US funds replace semiconductors in the equation. The three Chinese indices are added to it.}
+\end{figure}
+
+\textbf{The rise does not extend to cyclical stocks (primary).} Zinc's sensitivity to US industrial, infrastructure and materials funds shows no rise beyond the S\&P 500: all three estimates are negative, though the materials interval allows a rise. Adding a Chinese infrastructure index finds no change either (\est{add.infra.zinc}). Adding the three US funds to the equation leaves zinc's semiconductor change at \est{f5.survive} (Holm $p=\txt{f5.survive.holm}$). It is the only primary result to survive adjustment across all 21 tests, and only just ($p=\txt{f5.survive.bh}$). Copper's own sensitivity to industrial and infrastructure stocks \emph{fell} relative to the S\&P 500 (\est{fac.xli.cu} and \est{fac.pave.cu}, secondary). That does not fit a simple story of copper trading more on infrastructure demand.
+
+\textbf{Inventories, energy and Chinese demand could not be tested usefully (secondary).} These data are weekly or monthly, and at those horizons zinc's own change is already unclear, so there is little to explain. Adding London (LME) zinc stocks, European gas and oil moves the weekly estimate from \val{fund.A.zinc.without} to \val{fund.A.zinc.with}, and against four metals raises it from \val{fund.A.zincb4.without} to \val{fund.A.zincb4.with}. Adding Shanghai stocks as well moves it only from \val{fund.B.zinc.without} to \val{fund.B.zinc.with}. That second starting point is lower because 14 weeks without usable stock data drop out, which shows how fragile the weekly zinc estimate is. Adding Chinese manufacturing surveys, industrial output and producer prices moves the monthly one from \val{macro.zinc.without} to \val{macro.zinc.with}, with 18 of 107 months lost to gaps in the output data. All these intervals include zero. Sensitivity is no different when LME stocks are low. Smelting fees fell from \$274 per tonne in 2023 to \$80 in 2025, but only yearly figures are public, so they cannot be tested. Sources are in \texttt{reports/zinc\_background.md}.
+
+\textbf{Is zinc a fair control?} Not on the rule set in advance. Its own sensitivity changed, and so did its slopes as a group. Only aluminium passes. The four-metal basket narrowly fails on slope stability, which matters because it is one of the two main comparisons here.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Metal & Correlation with & Own semiconductor & 95\% interval & Stable slopes, & Suitable\\
+ & copper, before & change & & $p$ & \\
+\midrule
+\rows ../outputs/tables/ext_suitability_rows.tex \bottomrule
+\end{tabular}
+\end{center}
+
+To pass, a metal's own change must include zero, its slopes must be stable ($p>0.05$) and its correlation with copper must be at least 0.53, zinc's minus 0.10. Nickel fails on the last. Passing means only that no change was detected. Noisy metals pass more easily.
+
+Against aluminium, copper's change is \est{h.al.daily.gamma} daily, \est{h.al.weekly.gamma} weekly and \est{h.al.monthly.gamma} monthly. The first report's fall of 0.100 against zinc is therefore better explained by zinc, though the daily aluminium interval does not rule out some fall in copper's own link.
+
+\section{What this means}
+\begin{itemize}
+\item \textbf{Consistent with the data:} copper's average daily co-movement with US equities was higher after November 2022, most visibly on big market days. Zinc's was too, and the weekly change is unclear. Tariff and interest-rate news or a shift in who trades metals might produce this. I have not tested any of them.
+\item \textbf{Not shown:} that AI investment raised copper's price, or its sensitivity to AI-related stocks, at any horizon.
+\item \textbf{Not ruled out:} a modest rise at weekly or monthly horizons. The main estimates are positive, but they depend on the week ending, the comparison metal and the S\&P 500 control.
+\end{itemize}
+
+\section{Limits}
+\begin{itemize}
+\item Semiconductor stocks stand in for AI sentiment. They also reflect chip cycles, consumer demand and export controls. Co-movement is not causation.
+\item The S\&P 500 contains the largest chip and technology companies. Controlling for it may absorb part of any AI effect. Leaving it out mixes AI with everything else that moves equities. Sections 2 and 3 give both.
+\item One break date cannot describe a gradual change, and AI spending grew well after ChatGPT launched.
+\item The free Shanghai zinc stock series mixes total stocks with warrants (metal registered for delivery only). Changes across known switches were dropped, but the remaining data still mix the two.
+\item Shanghai prices are in yuan and include futures roll returns.
+\end{itemize}
+
+\section{Data, code and review}
+New data: Nasdaq Composite, Nasdaq-100, monthly metal prices and oil (FRED); sector funds, long index histories and European gas (Yahoo Finance); Chinese sector indices, macro series and Shanghai stocks (via AKShare); LME prices and stocks (Westmetall). Every file is logged in \texttt{data/raw/MANIFEST.md}. The original data and results are unchanged. \texttt{python scripts/run\_extensions.py -{}-report} rebuilds everything here.
+
+\textbf{Review.} A separate Claude agent rebuilt the daily, weekly and monthly data and all 21 primary estimates from the written rules, without reading the code. Every value matched. A second agent checked the methods and secondary results and reran the code from raw data, with identical tables. A third checked the draft against the tables. Their points led to the next-session, Johansen and single-week checks above and to more cautious wording. AI agents wrote and reviewed this work, so shared blind spots are possible.
+
+\begin{landscape}
+\section*{Appendix: all primary tests}
+{\footnotesize\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}lllllllllll@{}}
+\toprule
+ & Test & Dependent & Period & Estimate & 95\% interval & $p$ & Holm $p$ & Detectable & $N$ & Reading\\
+\midrule
+\rows ../outputs/tables/ext_primary_rows.tex \bottomrule
+\end{tabular}}
+
+\smallskip
+{\small F1 horizons, F2 Nasdaq, F3 delays, F4 long run, F5 zinc. Estimates are changes after 30 November 2022, except F4, which reports a test statistic. ``Detectable'' is the smallest true change found with 80\% probability (2.8 standard errors). ``Rise'' needs an estimate of at least 0.05 and Holm $p<0.05$. ``Rise challenged'' means the whole interval lies below 0.05. ``Rise'' is a label from the rule set in advance: sections 4 and 6 explain why the F3 result is not taken at face value.}
+\end{landscape}
+\end{document}

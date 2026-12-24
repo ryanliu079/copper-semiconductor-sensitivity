@@ -1,0 +1,19 @@
+status,dependent,index,freq,model,alternative,both_i1,statistic,p,crit_5pct,best_date,lags,n,start,end
+secondary,cu,semi,monthly,C,level shift,True,-3.8724023019404408,0.267,-4.562203376317686,2005-06-01,1,391,1994-05-01,2026-11-01
+secondary,cu,semi,monthly,C/S,level and slope shift,True,-4.33521641458639,0.217,-4.983349340660177,2005-04-01,1,391,1994-05-01,2026-11-01
+secondary,cu,semi,monthly,C/T,"level shift, common trend",True,-3.8598438027212474,0.508,-4.90449488669952,2005-06-01,1,391,1994-05-01,2026-11-01
+secondary,cu,comp,monthly,C,level shift,True,-3.7624273840590328,0.347,-4.591900415711572,2005-04-01,1,391,1994-05-01,2026-11-01
+secondary,cu,comp,monthly,C/S,level and slope shift,True,-4.231773022613729,0.272,-5.004818267923832,2005-04-01,1,391,1994-05-01,2026-11-01
+secondary,cu,comp,monthly,C/T,"level shift, common trend",True,-3.7583221578937818,0.573,-4.988605200212533,2005-04-01,1,391,1994-05-01,2026-11-01
+secondary,cu,semi,weekly,C,level shift,True,-4.324854387367389,0.108,-4.698367886730216,2021-03-05,0,460,2017-12-29,2026-12-18
+secondary,cu,semi,weekly,C/S,level and slope shift,True,-5.2091134694974075,0.037,-5.035916954578573,2021-01-15,0,460,2017-12-29,2026-12-18
+secondary,cu,semi,weekly,C/T,"level shift, common trend",True,-4.495184393729167,0.173,-4.9869625740067836,2022-02-11,0,460,2017-12-29,2026-12-18
+secondary,cu,comp,weekly,C,level shift,True,-3.7958150612677706,0.293,-4.61425667151798,2022-02-11,0,460,2017-12-29,2026-12-18
+secondary,cu,comp,weekly,C/S,level and slope shift,True,-4.248772104795809,0.265,-4.971741395598571,2021-01-29,0,460,2017-12-29,2026-12-18
+secondary,cu,comp,weekly,C/T,"level shift, common trend",True,-3.967767050789778,0.432,-4.967940972334448,2022-02-11,0,460,2017-12-29,2026-12-18
+secondary,cu_lme,semi,weekly,C,level shift,True,-3.726856494871588,0.401,-4.721861407270844,2023-06-30,2,460,2017-12-29,2026-12-18
+secondary,cu_lme,semi,weekly,C/S,level and slope shift,True,-4.469242571424537,0.169,-5.0011322666069065,2020-07-31,2,460,2017-12-29,2026-12-18
+secondary,cu_lme,semi,weekly,C/T,"level shift, common trend",True,-4.857844861525559,0.083,-5.067946766741842,2021-03-19,2,460,2017-12-29,2026-12-18
+secondary,cu_lme,comp,weekly,C,level shift,True,-3.4807105252565513,0.509,-4.614314485555163,2021-03-05,0,460,2017-12-29,2026-12-18
+secondary,cu_lme,comp,weekly,C/S,level and slope shift,True,-3.818155448170311,0.472,-4.956940828571114,2020-08-28,0,460,2017-12-29,2026-12-18
+secondary,cu_lme,comp,weekly,C/T,"level shift, common trend",True,-3.822593882646893,0.541,-4.89872904030397,2022-02-11,0,460,2017-12-29,2026-12-18
