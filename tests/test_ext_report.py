@@ -25,3 +25,16 @@ def test_narrative_guard_rejects_a_changed_result(tmp_path):
     p.to_csv(tmp_path / "ext_primary_all.csv", index=False)
     with pytest.raises(ValueError, match="F1"):
         r.check_narrative(tmp_path)
+
+
+def test_narrative_guard_rejects_a_swapped_lag_result(tmp_path):
+    for f in [*TABLES.glob("ext_*.csv"), TABLES / "ext_verdict.json"]:
+        (tmp_path / f.name).write_bytes(f.read_bytes())
+    p = pd.read_csv(tmp_path / "ext_primary_all.csv")
+    f3 = p[p.family == "F3"].set_index(["dependent", "freq"])
+    a = p.index[(p.family == "F3") & (p.dependent == "cu") & (p.freq == "daily")][0]
+    b = p.index[(p.family == "F3") & (p.dependent == "cu - basket4") & (p.freq == "weekly")][0]
+    p.loc[a, "p_holm"], p.loc[b, "p_holm"] = f3.at[("cu - basket4", "weekly"), "p_holm"], f3.at[("cu", "daily"), "p_holm"]
+    p.to_csv(tmp_path / "ext_primary_all.csv", index=False)
+    with pytest.raises(ValueError, match="F3"):
+        r.check_narrative(tmp_path)

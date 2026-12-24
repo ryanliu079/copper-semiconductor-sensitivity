@@ -88,3 +88,11 @@ def test_trace_size_and_power(lags):
     assert 0.02 <= np.mean(reject) <= 0.10
     x = walk(rng).to_numpy()
     assert lr._trace(np.column_stack([x, x + rng.normal(size=200)]), lags)[0] > 30
+
+
+def test_ineligible_pairs_are_skipped_and_a_primary_one_stops_the_run():
+    order = pd.DataFrame({"is_i1": [True, False]}, index=["cu", "semi"])
+    assert not lr.eligible(order, "cu", "semi")
+    with pytest.raises(ValueError, match="semi not I"):
+        lr.eligible(order, "cu", "semi", primary=True)
+    assert lr.eligible(order.assign(is_i1=True), "cu", "semi", primary=True)

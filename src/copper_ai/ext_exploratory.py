@@ -72,7 +72,6 @@ def lead_checks(panels: dict[str, pd.DataFrame]) -> pd.DataFrame:
     rows = []
     for f, J in LAGS.items():
         q, semi, spx = lagged(panels[f], J, lead=True)
-        q["spx_lead1"] = panels[f]["spx_ret"].shift(-1).reindex(q.index)
         for dep in ("cu", "cu - basket4", "zn"):
             X = s.design(q, ["semi_lead1", "spx_lead1", *semi, *spx])
             for name, w in {"change": {"semi_lead1_x_post": 1.0}, "pre slope": {"semi_lead1": 1.0},

@@ -15,7 +15,7 @@ def fake(index, seed=0, noise=0.001):
     p["post"] = (p.index >= "2022-11-30").astype(float)
     for dep in h.DEPENDENTS:
         p[dep] = rng.normal(0, noise, len(p))
-    return p
+    return p.assign(semi_next=p.semi_ret.shift(-1), spx_next=p.spx_ret.shift(-1))
 
 
 def test_cumulative_lag_contrast_recovers_a_planted_delay():
@@ -32,7 +32,17 @@ def test_cumulative_lag_contrast_recovers_a_planted_delay():
     assert lags["lead 1 post slope"] == pytest.approx(0, abs=1e-3)
 
 
-def test_lead_is_the_next_row_and_lag_the_previous():
+def test_next_session_is_one_us_session_not_the_next_row():
+    days = pd.bdate_range("2024-01-01", periods=5)
+    us = pd.DataFrame({"semi": np.exp([0.0, 1, 3, 6, 10]), "spx": np.exp([0.0, 2, 4, 8, 16])}, index=days)
+    us.loc[pd.Timestamp("2024-01-06")] = np.nan  # not a session
+    mapped = pd.Series(days[[0, 3, 4]], index=days[[1, 3, 4]] + pd.Timedelta(days=1))  # rows two sessions apart
+    got = d.next_session(mapped, us)
+    assert got["semi_next"].iloc[:2].tolist() == pytest.approx([1, 4]) and got["semi_next"].isna().iloc[2]
+    assert got["spx_next"].iloc[:2].tolist() == pytest.approx([2, 8])
+
+
+def test_lead_and_lags_come_from_the_right_rows():
     p = fake(pd.bdate_range("2024-01-01", periods=10))
     q, _, _ = h.lagged(p, 2, lead=True)
     assert len(q) == 7

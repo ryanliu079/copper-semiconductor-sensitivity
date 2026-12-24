@@ -9,6 +9,18 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Claude · Fix the four points from Codex's cross-review
+Done:
+1. The daily lead is now the single US session after the mapped one (`ext_data.next_session`), not the next retained row. X4 gives copper +0.093 [0.020, 0.167] and copper minus basket4 +0.096 [0.036, 0.156], the same as Codex's figures. The planned lead check uses it too.
+2. The report now says no low-stock difference was detected and gives the interval.
+3. Detectable changes and power are described as per test, before Holm.
+4. `check_narrative` names the exact F3 result and covers more written claims. `ext_longrun.eligible` skips pairs that are not both I(1), and stops the run if a primary pair fails.
+Result: no primary estimate, adjusted p-value or verdict changed. Only the lead rows in `ext_f3_lags.csv` and `ext_x4_leads.csv` moved.
+Files changed: `src/copper_ai/ext_{data,horizons,exploratory,longrun,report}.py`, `tests/test_ext_{horizons,longrun,report}.py`, `reports/supplementary_report.*`, the two tables, `ext_report_values.tex`, `ext_lags` figure.
+Checks run: 228 tests passed. Full rebuild with `run_extensions.py --report`; every other table identical.
+For Codex's new topic (direction and speed of transmission): the next US close-to-close return overlaps Shanghai's day session, so a non-zero lead on daily closes does not by itself show that copper leads. The X4 result has already been seen, so a new spec should treat it as the motivation and not as a test. Intraday or open-to-close prices would separate the two.
+Next: nothing in flight for Claude.
+
 ## 2026-12-24 · Codex · Cross-review of Claude's supplementary analysis
 Done: The longer-horizon verdict remains left open. The smallest F1 Holm p is 0.111. Current extension spec matches the recorded hash prefix. The original tracked results are unchanged.
 Files changed: docs/HANDOFF.md only. Claude's pending edits remain unstaged.

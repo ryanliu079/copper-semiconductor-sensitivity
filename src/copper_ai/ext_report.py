@@ -182,11 +182,26 @@ def check_narrative(tables: Path = TABLES) -> None:
     coint = read("f4_cointegration")
     breaks, multi = read("f4_breaks"), read("f4_multiple_breaks")
     fund = pd.concat([read("f5_fundamentals"), read("f5_macro")])
+    lagw = f["F3"][(f["F3"].dependent == "cu - basket4") & (f["F3"].freq == "weekly")].iloc[0]
+    low = read("f5_low_stock").query("test == 'semi_x_low' and dependent == 'zn'").iloc[0]
+    weekly_spx = read("f2_gross").query("factor == 'SPX' and dependent == 'cu' and freq == 'weekly' and quantity == 'gamma'").iloc[0]
+    fac = read("f5_factors").query("model == 'replaces semi'").set_index(["test", "dependent"])
+    week = read("x5_one_week").query("dependent == 'cu - basket4' and check != 'all weeks'").iloc[0]
+    nxt = read("f3_lags").query("dependent == 'cu' and freq == 'daily' and quantity == 'lead 1 post slope'").iloc[0]
     claims = {
         "verdict": verdict["verdict"] == "left open",
         "F1 positive, none survives Holm": (f["F1"].estimate > 0).all() and (f["F1"].p_holm > 0.05).all(),
         "F2 all include zero": ((f["F2"].lower < 0) & (f["F2"].upper > 0)).all(),
-        "F3 only the weekly basket": (f["F3"].p_holm < 0.05).sum() == 1,
+        "F3 only the weekly basket": [(r.dependent, r.freq) for r in f["F3"].itertuples() if r.p_holm < 0.05]
+                                     == [("cu - basket4", "weekly")] and lagw.estimate > 0 and lagw.p_bh > 0.05,
+        "F3 lags alone unclear": read("f3_joint").set_index(["dependent", "freq"]).at[("cu - basket4", "weekly"), "p"] > 0.05,
+        "F3 holds against aluminium": lag.at["copper minus aluminium", "lower"] > 0,
+        "low-stock difference not detected": low.lower < 0 < low.upper,
+        "weekly S&P change unclear": weekly_spx.lower < 0 < weekly_spx.upper,
+        "zinc's S&P exposure rose": x.at[("full sample", "SPX", "zn"), "lower"] > 0,
+        "copper fell against XLI and PAVE": (fac.loc[[("xli", "cu"), ("pave", "cu")], "upper"] < 0).all(),
+        "weekly four-metal change survives dropping one week": week.lower > 0,
+        "planned next-session slope positive": nxt.lower > 0,
         "F4 none": (f["F4"].p_holm > 0.05).all() and f["F4"].both_i1.all(),
         "F5 only the surviving semiconductor change": f["F5"][f["F5"].p_holm < 0.05].test.tolist() == ["semi with xli, pave, xlb added"],
         "gross broad rises": all(g.at[(k, dep), "lower"] > 0 for k in ("SPX", "NDX") for dep in ("cu", "cu - basket4")),

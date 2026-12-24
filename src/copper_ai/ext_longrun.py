@@ -246,6 +246,14 @@ def spurious(levels: pd.DataFrame, pairs: list[tuple[str, str]], freq: str) -> t
 
 # ---------- tables ----------
 
+def eligible(order: pd.DataFrame, y: str, x: str, primary: bool = False) -> bool:
+    """The spec's rule: test a pair only if both series look I(1). A primary pair that fails stops the run."""
+    failed = [name for name in (y, x) if not order.at[name, "is_i1"]]
+    if failed and primary:
+        raise ValueError(f"primary pair {y} and {x} cannot be tested: {', '.join(failed)} not I(1)")
+    return not failed
+
+
 def _tests(levels: pd.DataFrame, order: pd.DataFrame, freq: str, ys: list[str]) -> list[dict]:
     """Engle-Granger both ways with and without trend, and Johansen, for each series on each index."""
     rows = []
@@ -253,8 +261,9 @@ def _tests(levels: pd.DataFrame, order: pd.DataFrame, freq: str, ys: list[str]) 
         for x in INDICES:
             real = y.endswith("_real")
             xx = f"{x}_real" if real else x
-            base = {"dependent": y, "index": xx, "freq": freq,
-                    "both_i1": bool(order.at[y, "is_i1"] and order.at[xx, "is_i1"])}
+            if not eligible(order, y, xx, primary=freq == "monthly" and y == "cu"):
+                continue
+            base = {"dependent": y, "index": xx, "freq": freq, "both_i1": True}
             for trend in ("ct", "c"):
                 for a, b, way in ((y, xx, "metal on index"), (xx, y, "index on metal")):
                     r = engle_granger(levels[a], levels[b], trend)
@@ -285,9 +294,11 @@ def run_tables() -> dict[str, pd.DataFrame]:
     for freq, levels, orders, ys in (("monthly", monthly, im, ["cu"]), ("weekly", weekly, iw, ["cu", "cu_lme"])):
         for y in ys:
             for x in INDICES:
+                if not eligible(orders, y, x):
+                    continue
                 for model, label in GH_MODELS.items():
                     gh.append({"status": "secondary", "dependent": y, "index": x, "freq": freq, "model": model,
-                               "alternative": label, "both_i1": bool(orders.at[y, "is_i1"] and orders.at[x, "is_i1"]),
+                               "alternative": label, "both_i1": True,
                                **gregory_hansen(levels[y], levels[x], model)})
     gh = pd.DataFrame(gh)
     pairs = [(m, x) for m in ("cu", "zn", "al") for x in INDICES]

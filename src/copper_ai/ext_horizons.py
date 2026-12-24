@@ -149,7 +149,7 @@ def lagged(p: pd.DataFrame, lags: int, lead: bool = False) -> tuple[pd.DataFrame
         semi.append(f"semi_lag{j}")
         spx.append(f"spx_lag{j}")
     if lead:
-        q["semi_lead1"] = p["semi_ret"].shift(-1)
+        q["semi_lead1"], q["spx_lead1"] = p["semi_next"], p["spx_next"]  # see ext_data.panel
     q = q.dropna(subset=semi + spx + (["semi_lead1"] if lead else []))
     return q, semi, spx
 

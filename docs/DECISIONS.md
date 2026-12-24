@@ -141,3 +141,8 @@ Recorded after the runs, at the request of the methods review. None was changed 
 ## D-018 · Checks added after results
 Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
 Decision: X1 to X3 were added on seeing the first results and X4 to X6 at the methods review's request. All are in `ext_exploratory.py`, labelled exploratory, and none enters the verdict.
+
+## D-019 · What "one lead" means
+Status: DECIDED 2026-12-24 · Claude, on Codex's review · Ryan approved: yes (asked for the fix)
+Decision: For daily rows the lead is the return over the single US session after the mapped one. For weekly rows it is the next week.
+Reason: The spec asks about a US session that has not happened yet. The next retained row differed from it in 77 of 2,063 cases, after holidays and exclusions. This changes a secondary and an exploratory check only.

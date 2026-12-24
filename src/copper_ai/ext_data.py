@@ -136,6 +136,16 @@ def post(p: pd.DataFrame, cutoff: str = POST_DATE) -> pd.Series:
     return pd.Series((first >= pd.Timestamp(cutoff)).astype(float), index=p.index, name="post")
 
 
+def next_session(mapped: pd.Series, us: pd.DataFrame) -> pd.DataFrame:
+    """Returns over the single US session after each row's mapped session (blank after the last one).
+
+    Not the next panel row: that can span several sessions, or skip some where a row was excluded.
+    """
+    us = us.loc[us["spx"].notna(), ["semi", "spx"]]
+    ahead = np.log(us).diff().shift(-1).loc[pd.DatetimeIndex(mapped)]
+    return ahead.set_axis(mapped.index).add_suffix("_next")
+
+
 def panel(freq: str, weekday: int | None = None) -> pd.DataFrame:
     """The estimation panel. Rows with a main series missing are dropped, as in SPEC."""
     levels = node_levels()
@@ -144,4 +154,7 @@ def panel(freq: str, weekday: int | None = None) -> pd.DataFrame:
     out = out[out[["semi_ret", "spx_ret", "usd_ret", "csi_ret", "d_ust10", "cu_ret", "zn_ret", "al_ret"]].notna().all(axis=1)]
     out = add_dependents(out)
     out["post"] = post(out)
-    return out
+    # What comes after the Shanghai close: the next US session for daily rows, otherwise the next period.
+    ahead = (next_session(out["us_session"], load_us_levels()) if freq == "daily"
+             else out[["semi_ret", "spx_ret"]].shift(-1).set_axis(["semi_next", "spx_next"], axis=1))
+    return out.join(ahead)
