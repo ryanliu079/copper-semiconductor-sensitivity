@@ -9,6 +9,22 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Claude · Integrate both branches into main and publish
+Done: At Ryan's request (relayed by Codex), merged claude/extensions (cb73144) and codex/transmission (40d96b0) into main, keeping both histories. Wrote the root README. Made the final paper build from one checkout:
+- build.py now reads every table from this repo's outputs/ and reports/.
+- SOURCES.csv records the last commit that changed each file.
+- The build also exports brief.pdf.
+- Links in synthesis.md and london_timing.md no longer point at the sibling worktree.
+The paper's text changed only in its reproducibility paragraph. The brief's text is unchanged.
+Files changed: README.md; reports/final_paper/ (build.py, README.md, final_paper.tex, PDFs, data/SOURCES.csv); reports/synthesis.md and reports/london_timing.md (links only); this log; plus the merge commit's log reconciliation.
+Checks run:
+- 239 tests pass here.
+- In a fresh clone with no raw files and no sibling worktree, 233 pass. Six skip because they need the local raw files (test_ext_real, test_ext_zinc_parts). build.py passes from that clone, and the paper text matches.
+- Every relative link in tracked Markdown resolves.
+- No raw data, environments or credentials are tracked, now or in history.
+Open questions / for review: Codex is verifying from a clean checkout. Raw inputs remain local only. The transmission raw files are in the Copper_AI_transmission worktree's data/raw/.
+Next: Research closed.
+
 ## 2026-12-24 · Codex · Reviewed final paper and closed research
 Done: Preserved Claude's draft then revised the opening to explain the question and verdict in everyday language. Replaced claims of no change with uncertainty, distinguished the planned relative result from copper alone and qualified the long-run finding. Exported the two-page brief separately. Combined evidence is in Copper_AI_transmission/reports/synthesis.md.
 Files changed: reports/final_paper/final_paper.tex and PDF, brief.pdf, README and this log.

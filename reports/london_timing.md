@@ -21,4 +21,4 @@ The London result could reflect information reaching both markets before US trad
 
 [Design](../docs/LME_TIMING_SPEC.md) · [Estimates](../outputs/tables/london_timing.csv) · [Rebuild script](../scripts/run_london.py)
 
-Run `.venv/bin/python scripts/run_london.py` from the transmission worktree using archived inputs. In the CSV, remaining is the main comparison, add_* splits the US return with common controls, late overlaps copper, early is strictly ordered and joint_posthoc includes both venues.
+Run `.venv/bin/python scripts/run_london.py` from the project folder using archived inputs. In the CSV, remaining is the main comparison, add_* splits the US return with common controls, late overlaps copper, early is strictly ordered and joint_posthoc includes both venues.

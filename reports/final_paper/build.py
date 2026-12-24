@@ -1,13 +1,13 @@
-"""Build the final paper from the result tables of both projects.
+"""Build the final paper and the two-page brief from the project's result tables.
 
-    python reports/final_paper/build.py            # check data copies, numbers, claims, then build the PDF
-    python reports/final_paper/build.py --refresh  # first copy the tables again from both projects
+    python reports/final_paper/build.py            # check data copies, numbers, claims, then build the PDFs
+    python reports/final_paper/build.py --refresh  # first copy the tables again from outputs/
 
-No estimation happens here. Every number in the paper comes from a CSV in data/, which is a byte
-copy of a table produced by Copper_AI (scripts/run_all.py, scripts/run_extensions.py) or by the
-transmission worktree (scripts/run_transmission.py, scripts/run_london.py). data/SOURCES.csv
-records where each copy came from and its SHA-256. The build stops if
-  - a copy no longer matches its source (when the source is on this machine),
+No estimation happens here. Every number in the paper comes from a file in data/, which is a byte
+copy of a table in outputs/ produced by scripts/run_all.py, scripts/run_extensions.py,
+scripts/run_transmission.py or scripts/run_london.py. data/SOURCES.csv records each copy's path,
+the last commit that changed it and its SHA-256. The build stops if
+  - a copy no longer matches its source in outputs/,
   - a written claim no longer matches the tables (claims()), or
   - a number disagrees with the report it was first published in (crosscheck()).
 """
@@ -29,7 +29,6 @@ from matplotlib.figure import Figure
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-TRANS = ROOT.parent / "Copper_AI_transmission"
 DATA, FIGS = HERE / "data", HERE / "figures"
 
 COPPER_TABLES = ["main_regression", "robustness", "report_stats", "exploratory_baskets", "exploratory_breaks",
@@ -42,11 +41,11 @@ SOURCES = {**{f"{t}.csv": (ROOT, f"outputs/tables/{t}.csv") for t in COPPER_TABL
            "ext_verdict.json": (ROOT, "outputs/tables/ext_verdict.json"),
            "rolling_sensitivity.pdf": (ROOT, "outputs/figures/rolling_sensitivity.pdf"),
            "copper_gold_correlation.pdf": (ROOT, "outputs/figures/copper_gold_correlation.pdf"),
-           **{f"{t}.csv": (TRANS, f"outputs/tables/{t}.csv") for t in ("timing_results", "timing_clock", "london_timing")}}
+           **{f"{t}.csv": (ROOT, f"outputs/tables/{t}.csv") for t in ("timing_results", "timing_clock", "london_timing")}}
 # Text of the reports where these numbers were first published, used only by crosscheck().
 REPORTS = {"original": (ROOT, "outputs/tables/report_values.tex"), "supplement": (ROOT, "reports/supplementary_report.pdf"),
-           "transmission": (TRANS, "reports/transmission.md"), "london": (TRANS, "reports/london_timing.md"),
-           "synthesis": (TRANS, "reports/synthesis.md")}
+           "transmission": (ROOT, "reports/transmission.md"), "london": (ROOT, "reports/london_timing.md"),
+           "synthesis": (ROOT, "reports/synthesis.md")}
 
 BLUE, ORANGE, GREY, INK, GRID = "#257de0", "#f47230", "#666666", "#191919", "#e4e4e4"
 STYLE = {"font.family": "DejaVu Sans", "font.size": 8, "axes.edgecolor": GREY, "axes.labelcolor": INK,
@@ -59,31 +58,35 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _commit(repo: Path) -> str:
-    done = subprocess.run(["git", "-C", str(repo), "rev-parse", "--short", "HEAD"], capture_output=True, text=True)
+def _commit(rel: str) -> str:
+    """Last commit that changed the file (empty if it has uncommitted changes or git is unavailable)."""
+    dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain", "--", rel], capture_output=True, text=True)
+    if dirty.returncode or dirty.stdout.strip():
+        return "uncommitted"
+    done = subprocess.run(["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--", rel], capture_output=True, text=True)
     return done.stdout.strip() or "unknown"
 
 
 def refresh() -> None:
-    """Copy every source table into data/ and record where it came from. Reads the other worktree, never writes to it."""
+    """Copy every source table from outputs/ into data/ and record where it came from."""
     DATA.mkdir(exist_ok=True)
     rows = []
     for name, (repo, rel) in SOURCES.items():
         src = repo / rel
         shutil.copyfile(src, DATA / name)
-        rows.append({"file": name, "project": repo.name, "path": rel, "commit": _commit(repo), "sha256": _sha(src)})
+        rows.append({"file": name, "path": rel, "commit": _commit(rel), "sha256": _sha(src)})
     pd.DataFrame(rows).to_csv(DATA / "SOURCES.csv", index=False)
 
 
 def verify_copies() -> list[str]:
-    """Each copy must match its recorded hash, and its source where that is on this machine."""
+    """Each copy must match its recorded hash and its source in outputs/."""
     notes = []
     for r in pd.read_csv(DATA / "SOURCES.csv").itertuples():
         if _sha(DATA / r.file) != r.sha256:
             raise ValueError(f"{r.file} was changed after it was copied")
-        src = (ROOT if r.project == ROOT.name else TRANS) / r.path
+        src = ROOT / r.path
         if not src.exists():
-            notes.append(f"{r.file}: source not on this machine, copy used as recorded")
+            notes.append(f"{r.file}: {r.path} is missing, copy used as recorded")
         elif _sha(src) != r.sha256:
             raise ValueError(f"{r.file} differs from {src}; rerun with --refresh after checking why")
     return notes
@@ -601,11 +604,15 @@ def build(v: dict[str, str]) -> None:
             if bad in log:
                 raise ValueError(f"{bad} in the LaTeX log:\n" + log[log.index(bad):][:400])
         shutil.copyfile(Path(tmp) / "final_paper.pdf", HERE / "final_paper.pdf")
+        # The brief is the paper's first two pages.
+        pages = [str(Path(tmp) / f"page{i}.pdf") for i in (1, 2)]
+        subprocess.run(["pdfseparate", "-f", "1", "-l", "2", str(HERE / "final_paper.pdf"), str(Path(tmp) / "page%d.pdf")], check=True)
+        subprocess.run(["pdfunite", *pages, str(HERE / "brief.pdf")], check=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--refresh", action="store_true", help="copy the tables again from both projects first")
+    ap.add_argument("--refresh", action="store_true", help="copy the tables again from outputs/ first")
     args = ap.parse_args()
     if args.refresh:
         refresh()
@@ -616,7 +623,7 @@ def main() -> None:
     figures()
     tables()
     build(v)
-    print(f"built {HERE / 'final_paper.pdf'} from {len(v)} values; {len(read('timing_results'))} timing rows read")
+    print(f"built final_paper.pdf and brief.pdf from {len(v)} values")
     for n in notes:
         print("note:", n)
 

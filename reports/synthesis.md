@@ -30,7 +30,7 @@ Changes below are percentage points of response per 1% move in the stated source
 
 ## Evidence trail
 
-- Original project, branch claude/extensions at 4d00f13, [main paper](../../Copper_AI/reports/report.pdf), [events](../../Copper_AI/reports/case_studies.md), [exploratory appendix](../../Copper_AI/reports/exploratory_appendix.md), [extensions and zinc](../../Copper_AI/reports/supplementary_report.pdf).
+- Original project, branch claude/extensions at 4d00f13, [main paper](report.pdf), [events](case_studies.md), [exploratory appendix](exploratory_appendix.md), [extensions and zinc](supplementary_report.pdf).
 - Branch codex/transmission at e06a98e, [intraday report](transmission.md), [London comparison](london_timing.md), [timing estimates](../outputs/tables/timing_results.csv), [London estimates](../outputs/tables/london_timing.csv).
 - [Westmetall](https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash) supplies daily quotes. [LME historical data](https://www.lme.com/en/Market-data/Accessing-market-data/Historical-data) and [Portara's historical offering](https://portaracqg.com/cash/int/ldkza) did not provide a verified free full-sample intraday file. No purchases, new accounts or substituted contracts.
 

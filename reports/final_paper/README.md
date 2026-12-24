@@ -5,17 +5,17 @@
 Rebuild it from the project folder:
 
 ```
-.venv/bin/python reports/final_paper/build.py            # check everything, then build the PDF
-.venv/bin/python reports/final_paper/build.py --refresh  # first recopy the tables from both projects
+.venv/bin/python reports/final_paper/build.py            # check everything, then build both PDFs
+.venv/bin/python reports/final_paper/build.py --refresh  # first recopy the tables from outputs/
 ```
 
-- `data/` holds byte copies of the result tables from Copper_AI (`claude/extensions`) and Copper_AI_transmission (`codex/transmission`). `data/SOURCES.csv` records each copy's path, commit and SHA-256. The transmission worktree is only ever read.
-- `build.py` writes `values.tex`, `figures/` and `tables/`. Don't edit those by hand. Every number in the text comes in through `\V{key}`, `\E{key}` (an estimate with its interval) or `\T{key}`, and an unknown key stops the build.
+- `data/` holds byte copies of the result tables in `outputs/`. `data/SOURCES.csv` records each copy's path, the last commit that changed it and its SHA-256.
+- It needs pdflatex (TeX Live) and poppler (`pdftotext`, `pdfseparate`, `pdfunite`).
+- `build.py` writes `values.tex`, `figures/`, `tables/`, `final_paper.pdf` and `brief.pdf`. Don't edit those by hand. Every number in the text comes in through `\V{key}`, `\E{key}` (an estimate with its interval) or `\T{key}`, and an unknown key stops the build.
 - The build stops in four cases:
   - a copy differs from its source;
   - one of the about 50 written conclusions in `claims()` no longer holds;
   - a number reads differently from the report where it was first published (`report_values.tex`, `supplementary_report.pdf`, `transmission.md`, `london_timing.md`, and Codex's `synthesis.md`);
   - LaTeX reports an overfull line or an undefined reference.
 - No estimation happens here. To change a result, rerun the analysis that produced it, then `--refresh`.
-
-The standalone brief.pdf contains the first two pages. After rebuilding, refresh it with pdfseparate and pdfunite if the paper changes.
+- `brief.pdf` is the paper's first two pages, exported by the same build.
