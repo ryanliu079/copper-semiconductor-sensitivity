@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Codex · London comparison
+Done: London three-month copper has a larger post-break association with later SMH returns than Shanghai. The paired change in the difference is inconclusive (p = 0.182).
+Files changed: docs/LME_TIMING_SPEC.md, DECISIONS and HANDOFF, src/copper_ai/london.py, scripts/run_london.py, tests/test_london.py, outputs/tables/london_timing.csv and reports/london_timing.md.
+Checks run: Independent Codex reviewer independent_panel rebuilt all 1,308 matched dates from raw sources before estimation. All new series agreed to within 2e-15 including missing values. Full suite passed 231 tests with two existing warnings.
+Open questions / for review: Daily London quotes are later than Shanghai closes and in USD. This comparison cannot identify five-minute leadership.
+Next: Rebuild with .venv/bin/python scripts/run_london.py. No changes to the original or Claude's branch.
+
 ## 2026-12-24 · Codex · Copper and semiconductor intraday transmission
 Done: In the separate codex/transmission worktree, none of six changes in direction or timing was significant (minimum Holm p 0.854). The exploratory early US window overlaps Shanghai, with no reliable change there or later. The original analysis and Claude's zinc work are untouched.
 Files changed: docs/TRANSMISSION_*.md, DECISIONS and HANDOFF, requirements-transmission.txt, data/raw/MANIFEST.md, src/copper_ai/transmission*.py, scripts/run_transmission.py, tests/test_transmission.py, outputs/**/timing_* and reports/transmission.md.
