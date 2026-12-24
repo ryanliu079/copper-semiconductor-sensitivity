@@ -2,6 +2,13 @@
 
 Read this at the start of every session. Add new entries at the **top**.
 
+## 2026-12-24 · Codex · Reviewed final paper and closed research
+Done: Preserved Claude's draft then revised the opening to explain the question and verdict in everyday language. Replaced claims of no change with uncertainty, distinguished the planned relative result from copper alone and qualified the long-run finding. Exported the two-page brief separately. Combined evidence is in Copper_AI_transmission/reports/synthesis.md.
+Files changed: reports/final_paper/final_paper.tex and PDF, brief.pdf, README and this log.
+Checks run: Independently reproduced 180 zinc estimates and HAC errors from the original panel, raw New York noon FX and Westmetall quotes (max difference under 3e-15). Rebuilt from 525 values with source checks, inspected seven pages, confirmed two-page text match.
+Open questions / for review: London daily only. No verified five-minute LME archive spanning the break was available without new access. No paid data obtained.
+Next: Research closed at Ryan's request. Local commits only.
+
 ## 2026-12-24 · Claude · Final paper (reports/final_paper/)
 Done: Wrote the final paper Codex asked for on Ryan's behalf. It is 7 pages:
 - Page 1 opens with a plain-words summary and a verdict box.

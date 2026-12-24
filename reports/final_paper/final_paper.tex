@@ -32,15 +32,17 @@
 
 {\LARGE\bfseries Has AI changed how copper prices move?\par}
 \vspace{1pt}
-{\small Final paper \textperiodcentered{} Ryan Liu \textperiodcentered{} 24 December 2026 \textperiodcentered{} Independent research, public data only \textperiodcentered{} Drafted by Claude from Claude's and Codex's analyses\par}
+{\small Final paper \textperiodcentered{} Ryan Liu \textperiodcentered{} 24 December 2026 \textperiodcentered{} Independent research, public data only \textperiodcentered{} Drafted by Claude and reviewed by Codex\par}
 \vspace{3pt}
 
-\plain{\textbf{In plain words.} Copper goes into the wiring, power supply and cooling of the data centres that run AI. So we asked a simple question. Since ChatGPT came out in November 2022, do copper prices now go up and down more closely with the shares of computer-chip companies, the clearest sign of the AI boom on the stock market? We looked at nine years of prices, from five-minute steps to whole months, and compared copper with other metals and other kinds of shares.
+\plain{\textbf{We found no clear sign that copper prices started following chip stocks more closely after ChatGPT came out.} We could still have missed a small change.
 
-The answer is mostly no. \textbf{Copper did not start following chip shares more closely.} It did start moving a little more with the US stock market as a whole, but that is not the same as following AI. Zinc, the metal we first compared copper with, changed its own behaviour instead. Most of that change comes from an odd stretch in 2021--22, when Europe's energy crisis forced some zinc factories to slow down or close, though we cannot prove that was the reason. And when two prices move together, that does not prove that one causes the other.}
+Why might the two be linked? AI needs computers. Those computers need chips, and the buildings that house them need copper wires. So we checked what happened to copper prices when shares in chip companies went up or down. We compared the years before and after ChatGPT came out in November 2022.
+
+Copper moved more closely with the US stock market as a whole. We couldn't tell how much AI had to do with that. We also checked which price moved first. When both markets were open, we found no clear change in who moved first or how quickly the other market responded.}
 \vspace{2pt}
 
-\plain{\textbf{Verdict.} On the test fixed in advance, the evidence \textbf{challenges} a meaningful rise: copper's daily sensitivity to semiconductor stocks, measured against zinc, changed by \V{o.main} (95\% interval \CI{o.main}), well below the 0.05 set in advance as a meaningful rise. For \textbf{copper on its own} the question is \textbf{left open}. No test at any horizon shows a clear rise, but the weekly and monthly tests are too imprecise to rule out a modest one. What rose is copper's link with \emph{broad} US stocks. Nothing here measures the effect of AI spending.}
+\plain{\textbf{Why zinc matters.} We used zinc as a comparison because both metals are used in building and manufacturing. At first it looked as if copper had fallen behind zinc. But most of the gap opened up because zinc's link with chip stocks changed. Looking at copper on its own, we couldn't tell whether its link had grown stronger or weaker.}
 
 \section{Question and approach}
 Each test asks how much copper's return moves, on average, with a 1\% move in semiconductor (chip) stocks, and whether that changed from 30 November 2022, when ChatGPT was released. An estimate of $+0.10$ means an extra 0.10 percentage points of copper return for every 1\% chip move. The planned test used Shanghai Futures Exchange (SHFE) closing prices for copper minus zinc, \T{o.n} daily observations from January 2018 to December 2026, and controlled for the S\&P 500, China's CSI 300, the US dollar and the 10-year Treasury yield, each allowed to change too. A rise counted as meaningful at 0.05. Chip stocks are a stand-in for AI sentiment. They also move with phone and PC demand, chip cycles and export rules.
@@ -48,7 +50,7 @@ Each test asks how much copper's return moves, on average, with a 1\% move in se
 \textbf{Planned:} the original test and checks, fixed before estimation. \textbf{Follow-up:} 21 tests of horizons, indices, delays, the long run and zinc (Claude), and six five-minute timing tests (Codex), specified before estimation on data already seen and adjusted for multiple testing. \textbf{Exploratory:} chosen after seeing results, including the zinc split and the London comparison.
 
 \section{What we found}
-\textbf{1. Copper did not become more sensitive to chip stocks.} The planned copper-minus-zinc change is \E{o.main}. For copper alone it is \E{o.cu}, against aluminium \E{o.al}, and against the average of aluminium, lead, nickel and tin \E{o.b4}. A US-traded copper fund that closes with US stocks gives \E{o.cper.key}. At weekly and monthly horizons all four planned estimates are positive, from \V{e.f1.cu.monthly} to \V{e.f1.b4.monthly}, but none survives the adjustment for multiple tests (smallest adjusted $p=\T{e.f1.minholm}$). Those tests could only reliably detect changes of \T{e.mde.min} to \T{e.mde.max}, far above 0.05.
+\textbf{1. The planned test challenges a rise relative to zinc.} The planned copper-minus-zinc change is \E{o.main}. For copper alone it is \E{o.cu}, against aluminium \E{o.al}, and against the average of aluminium, lead, nickel and tin \E{o.b4}. A US-traded copper fund that closes with US stocks gives \E{o.cper.key}. At weekly and monthly horizons all four planned estimates are positive, from \V{e.f1.cu.monthly} to \V{e.f1.b4.monthly}, but none survives the adjustment for multiple tests (smallest adjusted $p=\T{e.f1.minholm}$). Before adjustment, those tests could reliably detect changes of \T{e.mde.min} to \T{e.mde.max}, far above 0.05.
 
 \begin{figure}[h]\centering
 \includegraphics[width=0.93\linewidth]{fig1_chip_sensitivity.pdf}
@@ -73,7 +75,7 @@ Each test asks how much copper's return moves, on average, with a 1\% move in se
 
 \textbf{5. No sign that the order or speed of moves changed.} In five-minute data from Shanghai's night session, which overlaps US trading, none of six planned timing tests found a change (smallest adjusted $p=\T{t.minholm}$). Copper's response over the 30 minutes after a chip-fund move changed by \E{t.semi.030} basis points per 1\%. Copper's daily link with the \emph{next} US chip session did rise (\E{e.x4.cu}, exploratory), but that US return also covers Shanghai's own trading day, so both markets may simply react to the same news. London copper looks more linked to the later US session than Shanghai copper, but the change in that gap is unclear, and \textbf{London was tested with one price a day only}: no verified five-minute London history was available.
 
-\textbf{6. No long-run link.} Copper and tech stocks have both risen since 1994, but monthly prices show no stable long-run relationship ($p=\T{e.f4.semi}$ for chips and \T{e.f4.comp} for the Nasdaq Composite). \T{e.spur.semi}\% of pairs of unrelated simulated series look at least as linked.
+\textbf{6. No clear long-run link.} Copper and tech stocks have both risen since 1994, but monthly prices show no stable long-run relationship ($p=\T{e.f4.semi}$ for chips and \T{e.f4.comp} for the Nasdaq Composite). \T{e.spur.semi}\% of pairs of unrelated simulated series look at least as linked.
 
 \section{What this does and does not mean}
 \begin{itemize}
@@ -95,7 +97,7 @@ Units are percentage points of return per 1\% move in the stated index, unless m
 
 \textbf{Model and inference.} Every regression interacts each regressor with Post. Daily errors are Newey--West with Bartlett weights. Weekly and monthly tests scale the variance for degrees of freedom, use $t$ critical values and are checked with a wild bootstrap. The 21 follow-up tests are adjusted within five families by Holm's method, and across all 21 by Benjamini--Hochberg. ``Detectable'' means the change found with 80\% probability (2.8 standard errors).
 
-\textbf{Who did what.} Claude wrote the planned test, the follow-up tests and the zinc decomposition. Codex built the intraday and London studies and reviewed Claude's work. A separate reviewer reproduced the planned estimates in its own code. Independent agents rebuilt the follow-up panels and all 21 estimates, the five-minute panel and the London panel from the written rules and raw data before reading the code, and every value matched. The zinc decomposition and this paper have not been reviewed independently.
+\textbf{Who did what.} Claude wrote the planned test, the follow-up tests and the zinc decomposition. Codex built the intraday and London studies and reviewed Claude's work. A separate reviewer reproduced the planned estimates in its own code. Independent agents rebuilt the follow-up panels and all 21 estimates, the five-minute panel and the London panel from the written rules and raw data before reading the code, and every value matched. Codex also reproduced 180 estimates and standard errors for the zinc breakdown using the original Shanghai panel and raw London prices and exchange rates.
 
 \section{The planned daily test}
 \begin{center}\small
@@ -141,7 +143,7 @@ All 21 primary follow-up tests are below. The follow-up verdict, by its own rule
 
 \textbf{Delays (F3).} Only the weekly four-metal comparison is significant after Holm (\E{e.f3}, Holm $p=\T{e.f3.holm}$), and not after adjustment across all 21 tests ($p=\T{e.f3.bh}$). It is fragile: \E{e.x2.wed} with Wednesday weeks and \E{e.x2.noni} without nickel, though \E{e.x2.al} against aluminium. Copper's daily link with the next US chip session rose by \E{e.x4.cu} and against four metals by \E{e.x4.b4}, but not for zinc (\E{e.x4.zn}). These lead results are exploratory.
 
-\textbf{Long run (F4).} Monthly copper and chips, or the Nasdaq Composite, are not cointegrated since 1994 ($p=\T{e.f4.semi}$ and \T{e.f4.comp}). \T{e.spur.semi}\% and \T{e.spur.comp}\% of unlinked simulated pairs match their level correlation. No search over break dates finds a significant break (smallest $p=\T{e.f4brk.minp}$). Weekly data since 2018 come closer to a link, but nine years is too short for such tests.
+\textbf{Long run (F4).} Monthly copper and chips, or the Nasdaq Composite, show no clear evidence of cointegration since 1994 ($p=\T{e.f4.semi}$ and \T{e.f4.comp}). \T{e.spur.semi}\% and \T{e.spur.comp}\% of unlinked simulated pairs match their level correlation. No search over break dates finds a significant break (smallest $p=\T{e.f4brk.minp}$). Weekly data since 2018 come closer to a link, but nine years is too short for such tests.
 
 \section{Zinc}
 \textbf{Planned explanations (F5).} Zinc's response to industrial, infrastructure and materials funds did not rise beyond the S\&P 500, and a Chinese infrastructure index found no change. With the three US funds added, zinc's chip change is \E{e.f5} (Holm $p=\T{e.f5.holm}$, across all 21 $p=\T{e.f5.bh}$). Inventories, energy and Chinese demand could not be tested usefully, because those data are weekly or monthly and zinc's change is unclear at those horizons. Smelting fees are only published yearly. The four-metal basket narrowly fails the control rule (slope stability $p=\T{e.b4.stable}$).

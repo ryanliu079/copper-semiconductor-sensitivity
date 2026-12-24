@@ -17,3 +17,5 @@ Rebuild it from the project folder:
   - a number reads differently from the report where it was first published (`report_values.tex`, `supplementary_report.pdf`, `transmission.md`, `london_timing.md`, and Codex's `synthesis.md`);
   - LaTeX reports an overfull line or an undefined reference.
 - No estimation happens here. To change a result, rerun the analysis that produced it, then `--refresh`.
+
+The standalone brief.pdf contains the first two pages. After rebuilding, refresh it with pdfseparate and pdfunite if the paper changes.
