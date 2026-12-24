@@ -59,3 +59,31 @@ def test_project_matches_explicit_interactions_and_group_hac():
     np.testing.assert_allclose(
         [row.change, row.change_se], [fit.params[6], np.sqrt(cov[6, 6])], atol=1e-12
     )
+
+
+def test_clock_requires_immediately_prior_session_and_exact_quotes(monkeypatch):
+    from copper_ai import transmission_data as td
+
+    d = pd.DatetimeIndex(["2023-01-03", "2023-01-04", "2023-01-05"])
+    sessions = pd.DataFrame(
+        {
+            "evening": pd.to_datetime(["2022-12-30", "2023-01-03", "2023-01-04"]),
+            "day_ret": [1.0, 2.0, 3.0],
+        },
+        index=d,
+    )
+    quotes = pd.Series(
+        np.arange(10.0, 19.0),
+        index=pd.DatetimeIndex(
+            [
+                day + pd.Timedelta(t)
+                for day in d
+                for t in ["09:35:00", "13:05:00", "16:00:00"]
+            ]
+        ),
+    )
+    monkeypatch.setattr(td, "us", lambda symbol: quotes.iloc[:-1])
+    result = td.clock_panel(sessions)
+    assert result.cu.tolist() == [2.0]
+    np.testing.assert_allclose(result.semi_gap, [np.log(13 / 12)])
+    np.testing.assert_allclose(result.semi_full, [np.log(15 / 12)])

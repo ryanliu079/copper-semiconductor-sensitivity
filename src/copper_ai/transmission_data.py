@@ -81,6 +81,9 @@ def copper():
         )
         sessions.loc[group.index, "official"] = official
         sessions.loc[group.index, "archive"] = latest
+        start = close.reindex(group.index + pd.Timedelta("09:00:00")).values
+        finish = close.reindex(group.index + pd.Timedelta("14:55:00")).values
+        sessions.loc[group.index, "day_ret"] = np.log(finish / start)
         # Use the date of the evening open, even after midnight and on Friday nights.
         evening = (bars.index - pd.Timedelta(hours=2)).normalize()
         take = evening.isin(group.evening) & (
@@ -142,3 +145,24 @@ def build():
     for s, p in panels.items():
         sessions[s] = p.groupby("date").size().reindex(sessions.index, fill_value=0)
     return panels, sessions, pd.DataFrame(checks)
+
+
+def clock_panel(sessions):
+    keep = (
+        (sessions.index.day_of_week >= 1)
+        & (sessions.index.day_of_week <= 4)
+        & ((sessions.index - sessions.evening) == pd.Timedelta(days=1))
+    )
+    frame = sessions.loc[keep, ["day_ret"]].rename(columns={"day_ret": "cu"})
+    for symbol, key in [("SMH", "semi"), ("SPY", "spy")]:
+        series = us(symbol)
+
+        def at(time, prior=False):
+            stamps = frame.index + pd.Timedelta(time) - pd.Timedelta(days=int(prior))
+            return np.log(series.reindex(stamps).values)
+
+        frame[key + "_late"] = at("16:00:00", True) - at("13:05:00", True)
+        frame[key + "_gap"] = at("09:35:00") - at("16:00:00", True)
+        frame[key + "_remaining"] = at("16:00:00") - at("09:35:00")
+        frame[key + "_full"] = frame[key + "_gap"] + frame[key + "_remaining"]
+    return frame.dropna()

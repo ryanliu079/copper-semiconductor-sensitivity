@@ -109,3 +109,49 @@ def run(panels, sessions):
         out.loc[primary, "change_p"], method="holm"
     )[1]
     return out
+
+
+def clock_models(frame):
+    import statsmodels.api as sm
+
+    post = (frame.index >= POST_DATE).astype(float)
+    rows = []
+    for regime in ("matched", "additive", "reverse"):
+        for window in (
+            ["daytime"] if regime == "reverse" else ["gap", "remaining", "full"]
+        ):
+            if regime == "reverse":
+                target = "cu"
+                terms = ["semi_late", "spy_late"]
+            else:
+                target = "semi_" + window
+                terms = ["cu", "semi_late", "spy_late"]
+                terms += (
+                    ["spy_" + window]
+                    if regime == "matched"
+                    else ["spy_gap", "spy_remaining"]
+                )
+            x = sm.add_constant(frame[terms])
+            X = x.join(x.mul(post, axis=0).add_suffix("_post"))
+            lags = int(4 * (len(frame) / 100) ** (2 / 9))
+            model = sm.OLS(frame[target], X).fit(
+                cov_type="HAC",
+                cov_kwds={"maxlags": lags, "use_correction": False},
+                use_t=False,
+            )
+            row = dict(
+                model=regime,
+                window=window,
+                rows=len(frame),
+                lags=lags,
+                status="exploratory",
+            )
+            for label, w in [("pre", [1, 0]), ("post", [1, 1]), ("change", [0, 1])]:
+                contrast = np.zeros(X.shape[1])
+                contrast[[1, x.shape[1] + 1]] = w
+                test = model.t_test(contrast)
+                row[label] = test.effect.item()
+                row[label + "_lo"], row[label + "_hi"] = test.conf_int()[0]
+                row[label + "_p"] = test.pvalue.item()
+            rows.append(row)
+    return pd.DataFrame(rows)
