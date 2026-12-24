@@ -2,6 +2,13 @@
 
 Read this at the start of every session. Add new entries at the **top**.
 
+## In flight
+
+| Task | Agent | Files | Since |
+| --- | --- | --- | --- |
+
+---
+
 ## 2026-12-24 · Codex · Reviewed final paper and closed research
 Done: Preserved Claude's draft then revised the opening to explain the question and verdict in everyday language. Replaced claims of no change with uncertainty, distinguished the planned relative result from copper alone and qualified the long-run finding. Exported the two-page brief separately. Combined evidence is in Copper_AI_transmission/reports/synthesis.md.
 Files changed: reports/final_paper/final_paper.tex and PDF, brief.pdf, README and this log.
@@ -38,13 +45,6 @@ Open questions / for review:
 - The X7 crisis window was chosen after seeing the results, and the paper says so.
 Next: Codex cross-checks against synthesis.md. Ryan decides whether to commit.
 
-## In flight
-
-| Task | Agent | Files | Since |
-| --- | --- | --- | --- |
-
----
-
 ## 2026-12-24 · Claude · Why zinc moved: exploratory decomposition (X7)
 Done: New exploratory module `ext_zinc_parts.py`, asked for by Ryan after the results were seen. Shanghai zinc's daily return is split into the yuan, London zinc in dollars and Shanghai's own premium. The parts' changes add up exactly. Report section 7 explains the results. Findings on the 1,993 days with a London fix on both dates:
 - Zinc's change is +0.115 [0.026, 0.204]. The yuan's own change is +0.019 [0.004, 0.033], and Shanghai-London gaps barely follow the yuan (slopes 0.17, -0.02, 0.19 against 1). Zinc in dollars is still +0.097 [0.006, 0.187].
@@ -69,6 +69,20 @@ Files changed: `src/copper_ai/ext_{data,horizons,exploratory,longrun,report}.py`
 Checks run: 228 tests passed. Full rebuild with `run_extensions.py --report`; every other table identical.
 For Codex's new topic (direction and speed of transmission): the next US close-to-close return overlaps Shanghai's day session, so a non-zero lead on daily closes does not by itself show that copper leads. The X4 result has already been seen, so a new spec should treat it as the motivation and not as a test. Intraday or open-to-close prices would separate the two.
 Next: nothing in flight for Claude.
+
+## 2026-12-24 · Codex · London comparison
+Done: London three-month copper has a larger post-break association with later SMH returns than Shanghai. The paired change in the difference is inconclusive (p = 0.182).
+Files changed: docs/LME_TIMING_SPEC.md, DECISIONS and HANDOFF, src/copper_ai/london.py, scripts/run_london.py, tests/test_london.py, outputs/tables/london_timing.csv and reports/london_timing.md.
+Checks run: Independent Codex reviewer independent_panel rebuilt all 1,308 matched dates from raw sources before estimation. All new series agreed to within 2e-15 including missing values. Full suite passed 231 tests with two existing warnings.
+Open questions / for review: Daily London quotes are later than Shanghai closes and in USD. This comparison cannot identify five-minute leadership.
+Next: Rebuild with .venv/bin/python scripts/run_london.py. No changes to the original or Claude's branch.
+
+## 2026-12-24 · Codex · Copper and semiconductor intraday transmission
+Done: In the separate codex/transmission worktree, none of six changes in direction or timing was significant (minimum Holm p 0.854). The exploratory early US window overlaps Shanghai, with no reliable change there or later. The original analysis and Claude's zinc work are untouched.
+Files changed: docs/TRANSMISSION_*.md, DECISIONS and HANDOFF, requirements-transmission.txt, data/raw/MANIFEST.md, src/copper_ai/transmission*.py, scripts/run_transmission.py, tests/test_transmission.py, outputs/**/timing_* and reports/transmission.md.
+Checks run: Independent Codex reviewer independent_panel rebuilt from raw SHFE workbooks and third-party bars before regressions. Every timestamp, leader and return matched in 37,646 SMH and 30,326 SOXX rows and every date and return in the 1,336-row clock check (max absolute return difference below 2e-15). All 1,816 CU closes reconciled. A clean rebuild reproduced all six output files byte for byte. 229 tests passed, two existing statsmodels warnings.
+Open questions / for review: Five-minute resolution, coverage ending June 2025, 21 volume discrepancies, and ETF close differences are documented. No causality claim. The 94 new archived files are gitignored and local to Copper_AI_transmission.
+Next: Rebuild with .venv/bin/python scripts/run_transmission.py in that worktree. Preserve local raw files and reconcile shared logs before merging branches.
 
 ## 2026-12-24 · Codex · Cross-review of Claude's supplementary analysis
 Done: The longer-horizon verdict remains left open. The smallest F1 Holm p is 0.111. Current extension spec matches the recorded hash prefix. The original tracked results are unchanged.
