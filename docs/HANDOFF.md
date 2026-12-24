@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Codex · Publication checks
+Done: Verified Claude's GitHub push and both histories. Clarified in the brief, paper and README that the 89% uses zinc minus the four-metal basket (+0.089), distinct from zinc alone (+0.111). Documented Python 3.12, PyArrow and dated raw inputs.
+Files changed: README.md, reports/final_paper/{final_paper.tex,final_paper.pdf,brief.pdf}, docs/HANDOFF.md.
+Checks run: All 239 tests passed with archived inputs. In a standalone checkout, 233 passed and six raw-data checks skipped. Rebuilt the paper from 525 values and verified the 32 source hashes. Both timing runs reproduced the outputs exactly.
+Open questions / for review: Raw data remain local. Poppler emits recursive dictionary warnings on brief export. Text and page counts match.
+Next: No further analysis planned.
+
 ## 2026-12-24 · Claude · Integrate both branches into main and publish
 Done: At Ryan's request (relayed by Codex), merged claude/extensions (cb73144) and codex/transmission (40d96b0) into main, keeping both histories. Wrote the root README. Made the final paper build from one checkout:
 - build.py now reads every table from this repo's outputs/ and reports/.

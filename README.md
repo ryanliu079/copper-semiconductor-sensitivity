@@ -19,10 +19,10 @@ Each estimate is the change, after 30 November 2022, in percentage points of ret
 | --- | --- |
 | Planned test: Shanghai copper minus zinc on semiconductors, daily, 2018–2026 | **−0.100 [−0.168, −0.032]**, below the 0.05 threshold. It survives SMH instead of the index, trimming extreme days and a 2025 break date. Placebo breaks in 2020 and 2021 give about +0.096. |
 | Copper on its own | +0.011 [−0.078, +0.100]. Against aluminium, the only comparison metal that passes the suitability rule: −0.021 [−0.100, +0.059]. |
-| Why the planned test fell | Zinc's own sensitivity rose by +0.111 [+0.024, +0.198], about 89% of the gap. In an exploratory split, most of zinc's change goes away once Sep 2021 to Dec 2022 (Europe's energy crisis) is left out: +0.044 [−0.037, +0.125]. That window was chosen after seeing the results. |
-| Weekly and monthly | All four planned estimates are positive (+0.087 to +0.192), and none survives the Holm adjustment. They could only reliably detect changes of 0.17 to 0.39. |
+| Why the planned test fell | Zinc's own sensitivity rose by +0.111 [+0.024, +0.198]. Against the same four-metal basket, copper changed by −0.011 and zinc by +0.089. That accounts for 89% of the −0.100 gap ([calculation](reports/exploratory_appendix.md)). In an exploratory split, most of zinc's change goes away once Sep 2021 to Dec 2022 (Europe's energy crisis) is left out: +0.044 [−0.037, +0.125]. That window was chosen after seeing the results. |
+| Weekly and monthly | All four planned estimates are positive (+0.087 to +0.192), and none survives the Holm adjustment. Before adjustment, their estimated detection thresholds at 80% power were 0.17 to 0.39. |
 | Broad stocks vs chips | Copper's link with the S&P 500 rose by +0.178 [+0.060, +0.297], and with the Nasdaq-100 by +0.131 [+0.042, +0.221]. With chips alone it changed by +0.046 [−0.009, +0.101]. The S&P result weakens without the largest 1% of days. |
-| Who moves first (five-minute data, 2018 to June 2025) | None of six planned timing tests changed (smallest Holm p = 0.854). |
+| Who moves first (five-minute data, 2018 to June 2025) | None of six planned timing tests found a reliable change (smallest Holm p = 0.854). |
 | London | Exploratory, using **daily quotes only**, because no verified five-minute London history spanning the break was available for free. London's link with later US chip returns exceeds Shanghai's after the break, but the change in that gap is +6.2 bp [−2.9, +15.4]. |
 | Long run since 1994 | No stable relationship (p = 0.21 for chips and 0.23 for the Nasdaq Composite). |
 
@@ -49,17 +49,17 @@ Treat results that point the other way, and the multiple-testing caveats, with t
 
 ## Setup and tests
 
-Python 3.11 or later. Building the PDFs also needs TeX Live (`pdflatex`) and poppler (`pdftotext`, `pdfseparate`, `pdfunite`).
+The published build used Python 3.12. Building the PDFs also needs TeX Live (`pdflatex`) and poppler (`pdftotext`, `pdfseparate`, `pdfunite`).
 
 ```bash
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt -r requirements-transmission.txt
+python3.12 -m venv .venv
+.venv/bin/pip install -e . -r requirements.txt -r requirements-transmission.txt
 .venv/bin/python -m pytest -q
 ```
 
 Without the raw files, six tests that read them are skipped.
 
-`requirements.lock.txt` pins the full environment that was used.
+For the pinned environment, install `requirements.lock.txt` together with `requirements-transmission.txt` (PyArrow).
 
 ## Reproducing the results
 
@@ -79,7 +79,7 @@ Without the raw files, six tests that read them are skipped.
 .venv/bin/python reports/final_paper/build.py --refresh
 ```
 
-To fetch fresh copies instead, replace `--snapshot original` with `--download` in the first command and add `--download` to the second. For the intraday bars, run `.venv/bin/python src/copper_ai/transmission_download.py`. Sources can revise past data, so a fresh download may not match the archived results exactly.
+**Fresh data.** The daily and extension scripts support `--download`. The intraday downloader runs with `.venv/bin/python -m copper_ai.transmission_download` after installing the package and preparing the SHFE archive. These commands collect new snapshots. The published analysis uses specific archive dates and checksums, including 24 December 2026 for the intraday bars. Later downloads can differ and will require a separate validation before reuse. To reproduce the paper without the original archives, use the included tables above.
 
 ## Data sources
 
