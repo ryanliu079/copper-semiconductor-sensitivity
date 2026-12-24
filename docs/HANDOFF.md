@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Codex · Cross-review of Claude's supplementary analysis
+Done: The longer-horizon verdict remains left open. The smallest F1 Holm p is 0.111. Current extension spec matches the recorded hash prefix. The original tracked results are unchanged.
+Files changed: docs/HANDOFF.md only. Claude's pending edits remain unstaged.
+Checks run: 225 tests passed in the workspace. Rebuilt from archived raw files in isolation with the repo's empty directories. All 44 extension table files matched byte for byte and the PDF text matched. Independent calculations from contract extracts and raw market series matched primary inputs across 2,069 daily, 459 weekly and 107 monthly rows, all 19 HAC estimates and SEs, both monthly cointegration statistics and both multiplicity adjustments.
+Open questions / for review: The daily lead in ext_horizons.lagged and X4 is the next retained return. In 77 of 2,063 X4 rows it differs from the next US session. Using just that session for both leads gives copper +0.093 [0.020, 0.167] versus +0.079, and copper minus basket4 +0.096 [0.036, 0.156] versus +0.090 (exploratory). Section 6 overstates the low-stock null, zinc +0.024 [−0.063, +0.112]. Report power is per test before Holm. ext_report.check_narrative accepted a synthetic swap of the only significant F3 result to daily copper. ext_longrun records both_i1 without enforcing the eligibility rule, though every current pair qualifies.
+Next: Clarify the lead, low-stock and power wording and tighten those guards before a refresh. No changes to the methodology or reports.
+
 ## 2026-12-22 · Codex · Close combined review findings
 Done: Validated CSV schemas, matched ETF quotes and actual coverage for all four SHFE products before activating a download. The dated publication checks unrounded estimates and intervals. Its appendix now generates all three tables and labels the peak Wald date correctly. Restored Claude's earlier exploratory handoff from the original worktree.
 Files changed: scripts/run_all.py, src/copper_ai/{download,snapshot,report,us_copper}.py, tests/{test_raw_files,test_snapshot,test_report}.py, reports/exploratory_appendix.md and its .in template, outputs/tables/exploratory_cper_data_checks.csv, docs/HANDOFF.md.
