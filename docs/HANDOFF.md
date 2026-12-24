@@ -9,6 +9,13 @@ Read this at the start of every session. Add new entries at the **top**.
 
 ---
 
+## 2026-12-24 · Codex · Copper and semiconductor intraday transmission
+Done: In the separate codex/transmission worktree, none of six changes in direction or timing was significant (minimum Holm p 0.854). The exploratory early US window overlaps Shanghai, with no reliable change there or later. The original analysis and Claude's zinc work are untouched.
+Files changed: docs/TRANSMISSION_*.md, DECISIONS and HANDOFF, requirements-transmission.txt, data/raw/MANIFEST.md, src/copper_ai/transmission*.py, scripts/run_transmission.py, tests/test_transmission.py, outputs/**/timing_* and reports/transmission.md.
+Checks run: Independent Codex reviewer independent_panel rebuilt from raw SHFE workbooks and third-party bars before regressions. Every timestamp, leader and return matched in 37,646 SMH and 30,326 SOXX rows and every date and return in the 1,336-row clock check (max absolute return difference below 2e-15). All 1,816 CU closes reconciled. A clean rebuild reproduced all six output files byte for byte. 229 tests passed, two existing statsmodels warnings.
+Open questions / for review: Five-minute resolution, coverage ending June 2025, 21 volume discrepancies, and ETF close differences are documented. No causality claim. The 94 new archived files are gitignored and local to Copper_AI_transmission.
+Next: Rebuild with .venv/bin/python scripts/run_transmission.py in that worktree. Preserve local raw files and reconcile shared logs before merging branches.
+
 ## 2026-12-24 · Codex · Cross-review of Claude's supplementary analysis
 Done: The longer-horizon verdict remains left open. The smallest F1 Holm p is 0.111. Current extension spec matches the recorded hash prefix. The original tracked results are unchanged.
 Files changed: docs/HANDOFF.md only. Claude's pending edits remain unstaged.

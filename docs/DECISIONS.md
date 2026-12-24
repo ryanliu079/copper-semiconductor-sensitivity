@@ -141,3 +141,8 @@ Recorded after the runs, at the request of the methods review. None was changed 
 ## D-018 · Checks added after results
 Status: DECIDED 2026-12-24 · Claude · Ryan approved: not asked individually
 Decision: X1 to X3 were added on seeing the first results and X4 to X6 at the methods review's request. All are in `ext_exploratory.py`, labelled exploratory, and none enters the verdict.
+
+## T-001 · Codex · 2026-12-24 · Intraday follow-up
+Ryan requested the research question. The detailed choices were made by Codex and were not individually approved. The main and extension specifications remain unchanged.
+Decision: Freeze docs/TRANSMISSION_SPEC.md before estimation (e93e3bb). Use actual prior-OI CU contracts during common trading hours and SMH with SPY controls, with six Holm-adjusted changes and session-level HAC. SOXX is a check. CPER was screened but trades too sparsely for this purpose. The free contract archive sets the June 2025 endpoint. This gives direct five-minute comparisons without a synthetic continuous roll or a daylight-saving change to the US window.
+Additional checks: Omit sessions with inconsistent copper volume as an exploratory check. After the main timing tests, specify docs/TRANSMISSION_CLOCK.md (7d0b9ac) to distinguish the overlapping overnight return from subsequent US trading. Retain SMH's already split-adjusted May 2023 observations. Treat all clock decomposition findings as exploratory.
